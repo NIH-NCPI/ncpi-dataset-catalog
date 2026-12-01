@@ -5,7 +5,7 @@
  */
 export function stripHtmlTags(html: string): string {
   return html
-    .replace(/<[^>]*>/g, "") //eslint-disable-line sonarjs/slow-regex -- trusted build-time HTML; input is not user-provided
+    .replace(/<[^>]*>/g, "") //eslint-disable-line sonarjs/super-linear-regex -- trusted build-time HTML; input is not user-provided
     .replace(/\s+/g, " ")
     .trim();
 }

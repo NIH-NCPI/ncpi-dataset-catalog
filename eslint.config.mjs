@@ -76,6 +76,9 @@ const config = [
       // sonarjs v1 dropped `cognitive-complexity` from the recommended
       // preset; restore at the default threshold of 15.
       "sonarjs/cognitive-complexity": ["error", 15],
+      // sonarjs v4 dropped `no-commented-code` from the recommended preset;
+      // restore it.
+      "sonarjs/no-commented-code": "error",
       "sonarjs/no-nested-conditional": "off",
       "sonarjs/redundant-type-aliases": "warn",
       "sonarjs/todo-tag": "warn",
@@ -102,6 +105,14 @@ const config = [
     rules: {
       "@typescript-eslint/no-explicit-any": "off",
       "sonarjs/no-duplicate-string": "off",
+    },
+  },
+  {
+    // sonarjs v4 dropped `no-empty-test-file` from the recommended preset and
+    // no longer detects test files itself, so restore it scoped to tests.
+    files: ["**/*.test.{ts,tsx}", "**/*.spec.ts"],
+    rules: {
+      "sonarjs/no-empty-test-file": "error",
     },
   },
 ];
