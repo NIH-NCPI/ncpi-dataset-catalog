@@ -113,7 +113,7 @@ test.describe("Chat UI", () => {
     await submitButton.click();
 
     await expect(submitButton).toBeEnabled();
-    expect(await page.locator(FILTER_CHIP).count()).toBe(0);
+    await expect(page.locator(FILTER_CHIP)).toHaveCount(0);
 
     const tab = getResultsTab(page);
     await expect(tab).not.toBeVisible();
