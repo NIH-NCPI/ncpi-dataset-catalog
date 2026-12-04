@@ -14,7 +14,7 @@
  * Requires: S2_API_KEY in .env file (free from https://www.semanticscholar.org/product/api)
  *
  * Usage:
- *   npx esrun catalog-build/fetch-dbgap-selected-publications.ts [--test] [--limit=N] [--verbose]
+ *   npx tsx catalog-build/fetch-dbgap-selected-publications.ts [--test] [--limit=N] [--verbose]
  */
 
 import * as fs from "fs";
