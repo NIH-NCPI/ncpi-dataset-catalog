@@ -13,7 +13,7 @@
  * 4. Output catalog/grant-publications.json
  *
  * Usage:
- *   npx esrun catalog-build/fetch-grant-publications.ts [--test] [--stress] [--limit=N] [--verbose]
+ *   npx tsx catalog-build/fetch-grant-publications.ts [--test] [--stress] [--limit=N] [--verbose]
  */
 
 import * as fs from "fs";

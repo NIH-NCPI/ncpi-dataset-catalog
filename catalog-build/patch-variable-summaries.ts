@@ -2,7 +2,7 @@
  * Patches variableSummary into an existing ncpi-platform-studies.json
  * without re-running the full catalog build.
  *
- * Usage: npx esrun catalog-build/patch-variable-summaries.ts
+ * Usage: npx tsx catalog-build/patch-variable-summaries.ts
  */
 import fs from "fs";
 import { loadVariableSummaries } from "./build-variable-summary";
