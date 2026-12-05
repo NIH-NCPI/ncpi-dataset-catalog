@@ -116,7 +116,7 @@ describe("buildStudyJsonLd", () => {
     const longDescription = "<p>" + "A".repeat(6000) + "</p>";
     const study = makeStudy({ studyDescription: longDescription });
     const jsonLd = buildStudyJsonLd(study, BROWSER_URL);
-    expect(jsonLd.description.length).toBe(5000);
+    expect(jsonLd.description).toHaveLength(5000);
     expect(jsonLd.description.endsWith("\u2026")).toBe(true);
   });
 

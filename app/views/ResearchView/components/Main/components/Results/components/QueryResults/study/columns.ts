@@ -1,21 +1,20 @@
-import { ColumnDef } from "@tanstack/react-table";
+import type { ColumnDef, InitialTableState } from "@tanstack/react-table";
+import { ALWAYS_HIDDEN_COLUMN } from "../../../../../../../../../components/common/Table/columns/constants";
+import { buildHiddenColumnVisibility } from "../../../../../../../../../components/common/Table/columns/utils";
 import {
   buildNTagProps,
   renderNTagCell,
 } from "../../../../../../../../../components/common/Table/components/NTagCell/utils";
 import { METADATA_KEY } from "../../../../../../../../../components/Index/common/entities";
 import { Study } from "../../../types/study";
-import { renderTitle } from "./viewBuilder";
+import { renderStudyIdentity } from "./viewBuilder";
 
 const CONSENT_CODES: ColumnDef<Study> = {
+  ...ALWAYS_HIDDEN_COLUMN,
   accessorKey: "consentCodes",
-  cell: renderNTagCell<Study>(
-    buildNTagProps(METADATA_KEY.CONSENT_CODE, "consentCodes")
-  ),
   header: "Consent Code",
   // Rename id to `consentCodes` to avoid conflict with the consentCode facet "Study Consent"
   id: "consentCodes",
-  meta: { width: { max: "1fr", min: "140px" } },
 };
 
 const DATA_TYPES: ColumnDef<Study> = {
@@ -29,10 +28,10 @@ const DATA_TYPES: ColumnDef<Study> = {
 };
 
 const DB_GAP_ID: ColumnDef<Study> = {
+  ...ALWAYS_HIDDEN_COLUMN,
   accessorKey: "dbGapId",
   header: "dbGap Id",
   id: "dbGapId",
-  meta: { width: { max: "1fr", min: "120px" } },
 };
 
 const FOCUS: ColumnDef<Study> = {
@@ -50,13 +49,10 @@ const PARTICIPANT_COUNT: ColumnDef<Study> = {
 };
 
 const PLATFORMS: ColumnDef<Study> = {
+  ...ALWAYS_HIDDEN_COLUMN,
   accessorKey: "platforms",
-  cell: renderNTagCell<Study>(
-    buildNTagProps(METADATA_KEY.PLATFORM, "platforms")
-  ),
   header: "Platform",
   id: "platform",
-  meta: { width: { max: "1fr", min: "120px" } },
 };
 
 const STUDY_DESIGNS: ColumnDef<Study> = {
@@ -69,21 +65,39 @@ const STUDY_DESIGNS: ColumnDef<Study> = {
   meta: { width: { max: "1fr", min: "140px" } },
 };
 
-const TITLE: ColumnDef<Study> = {
-  accessorKey: "title",
-  cell: renderTitle,
+const STUDY_ID = "title";
+
+const STUDY: ColumnDef<Study> = {
+  accessorKey: STUDY_ID,
+  cell: renderStudyIdentity,
+  enableSorting: true,
   header: "Study",
-  id: "title",
-  meta: { width: { max: "2fr", min: "160px" } },
+  id: STUDY_ID,
+  meta: { columnPinned: true, width: { max: "1.5fr", min: "340px" } },
+  // Explicit: TanStack's "auto" picks a case-sensitive sort for 10 or fewer rows.
+  sortingFn: "alphanumeric",
 };
 
-export const COLUMNS: ColumnDef<Study>[] = [
-  TITLE,
+// dbGaP Id, Platform and Consent Code render as chips in the Study column.
+// Their columns stay, always hidden, so the table download keeps them and the
+// filters can still resolve their labels.
+const HIDDEN_COLUMNS: ColumnDef<Study>[] = [
   DB_GAP_ID,
   PLATFORMS,
-  FOCUS,
-  DATA_TYPES,
-  PARTICIPANT_COUNT,
-  STUDY_DESIGNS,
   CONSENT_CODES,
 ];
+
+export const COLUMNS: ColumnDef<Study>[] = [
+  STUDY,
+  ...HIDDEN_COLUMNS,
+  FOCUS,
+  DATA_TYPES,
+  STUDY_DESIGNS,
+  PARTICIPANT_COUNT,
+];
+
+// Rows start sorted by title; only the Study header sorts (see useTable).
+export const INITIAL_STATE: InitialTableState = {
+  columnVisibility: buildHiddenColumnVisibility(HIDDEN_COLUMNS),
+  sorting: [{ desc: false, id: STUDY_ID }],
+};

@@ -1,55 +1,25 @@
-import { AzulEntitiesStaticResponse } from "@databiosphere/findable-ui/lib/apis/azul/common/entities";
-import { Main as DXMain } from "@databiosphere/findable-ui/lib/components/Layout/components/Main/main.styles";
-import { EntityConfig } from "@databiosphere/findable-ui/lib/config/entities";
 import { getEntityConfig } from "@databiosphere/findable-ui/lib/config/utils";
 import { getEntityService } from "@databiosphere/findable-ui/lib/hooks/useEntityService";
 import { EXPLORE_MODE } from "@databiosphere/findable-ui/lib/hooks/useExploreMode/types";
-import { database } from "@databiosphere/findable-ui/lib/utils/database";
+import { seedDatabase } from "@databiosphere/findable-ui/lib/utils/seedDatabase";
 import { ExploreView } from "@databiosphere/findable-ui/lib/views/ExploreView/exploreView";
+import type { ExploreViewProps } from "@databiosphere/findable-ui/lib/views/ExploreView/types";
 import { config } from "app/config/config";
-import { GetStaticPaths, GetStaticProps, GetStaticPropsContext } from "next";
-import { ParsedUrlQuery } from "querystring";
-import { JSX } from "react";
-import { readFile } from "../../app/utils/tsvParser";
+import type {
+  GetStaticPaths,
+  GetStaticProps,
+  GetStaticPropsContext,
+} from "next";
+import type { ParsedUrlQuery } from "querystring";
+import type { JSX } from "react";
 
 interface PageUrl extends ParsedUrlQuery {
   entityListType: string;
 }
 
-interface ListPageProps extends AzulEntitiesStaticResponse {
-  entityListType: string;
+interface ListPageProps extends ExploreViewProps {
   pageTitle?: string;
 }
-
-/**
- * Seed database.
- * @param entityListType - Entity list type.
- * @param entityConfig - Entity config.
- * @returns Promise<void>.
- */
-const seedDatabase = async function seedDatabase( // TODO get rid of this duplicated code
-  entityListType: string,
-  entityConfig: EntityConfig
-): Promise<void> {
-  const { label, staticLoadFile } = entityConfig;
-
-  if (!staticLoadFile) {
-    throw new Error(`staticLoadFile not found for entity entity ${label}`);
-  }
-
-  // Build database from configured TSV, if any.
-  const rawData = await readFile(staticLoadFile);
-
-  if (!rawData) {
-    throw new Error(`File ${staticLoadFile} not found for entity ${label}`);
-  }
-
-  const object = JSON.parse(rawData.toString());
-  const entities = Object.values(object); // Client-side fetched entities are mapped prior to dispatch to explore state.
-
-  // Seed entities.
-  database.get().seed(entityListType, entities);
-};
 
 /**
  * Explore view page.
@@ -64,10 +34,14 @@ const IndexPage = ({
   if (!entityListType) return <></>;
   // Key by entity type so switching list tabs remounts ExploreView. Both list
   // routes render this same page component, so without the key React reuses
-  // the component instance and useEntityList's fetched response survives the
-  // switch; during the transition the explore state's tabValue lags the page
-  // config, and the stale response gets mapped with the other entity's
-  // mapper — crashing the list (e.g. studies ⇄ platforms).
+  // the component instance across the switch. On findable-ui v58 and earlier,
+  // the explore state's tabValue lagged the page config during the switch and
+  // a stale response was mapped with the other entity's mapper, crashing the
+  // list (e.g. studies ⇄ platforms). From v61 each explore mode loads its
+  // entity list through its own strategy, and from v63 ExploreView takes the
+  // entity array directly. The key stays as a precaution until findable-ui
+  // drives explore state from the page's entityListType across tab changes;
+  // remove it then.
   return (
     <ExploreView
       key={entityListType}
@@ -100,9 +74,9 @@ export const getStaticPaths: GetStaticPaths = async () => {
  * @param context - Object containing values related to the current context.
  * @returns static props.
  */
-export const getStaticProps: GetStaticProps<
-  AzulEntitiesStaticResponse
-> = async (context: GetStaticPropsContext) => {
+export const getStaticProps: GetStaticProps<ListPageProps> = async (
+  context: GetStaticPropsContext
+) => {
   const appConfig = config();
   const { entityListType } = context.params as PageUrl;
   const { entities } = appConfig;
@@ -117,7 +91,9 @@ export const getStaticProps: GetStaticProps<
 
   const props: ListPageProps = { entityListType, pageTitle };
 
-  // Seed database.
+  // Seed database. findable-ui's seedDatabase seeds mapped entities, and the
+  // client maps them again before dispatching them to explore state. That is
+  // safe only while the entity mapper gives the same result when run twice.
   if (exploreMode === EXPLORE_MODE.CS_FETCH_CS_FILTERING) {
     await seedDatabase(entityListType, entityConfig);
   } else {
@@ -125,14 +101,12 @@ export const getStaticProps: GetStaticProps<
     return { props };
   }
 
-  // Entities are client-side fetched from a local database seeded from a configured TSV.
-  props.data = await fetchAllEntities(entityListType, undefined);
+  // Entities are read from the database seeded above from the static-load file.
+  props.data = (await fetchAllEntities(entityListType, undefined)).hits;
 
   return {
     props,
   };
 };
-
-IndexPage.Main = DXMain;
 
 export default IndexPage;
