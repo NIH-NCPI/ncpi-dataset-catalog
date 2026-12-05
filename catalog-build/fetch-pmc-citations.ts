@@ -13,7 +13,7 @@
  * 4. Output catalog/pmc-citations.json
  *
  * Usage:
- *   npx esrun catalog-build/fetch-pmc-citations.ts [--full-text] [--limit=N]
+ *   npx tsx catalog-build/fetch-pmc-citations.ts [--full-text] [--limit=N]
  */
 
 import * as fs from "fs";
