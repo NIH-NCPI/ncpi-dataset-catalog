@@ -92,6 +92,19 @@ def get_chat_submitted_change(params_current, params_prior):
     return {"current": current_count, "prior": prior_count, "change": change}
 
 
+def get_clicks_per_link_df(analytics_params, ignore_index=True):
+    """Get outbound link clicks summed across source pages, one row per link."""
+    from analytics.report_elements import get_outbound_links_df
+    from analytics.entities import SYNTHETIC_DIMENSION_CLICKED_LINK, SYNTHETIC_METRIC_CLICKS
+
+    df_clicks = (
+        get_outbound_links_df(analytics_params)
+        .groupby(SYNTHETIC_DIMENSION_CLICKED_LINK["alias"])[[SYNTHETIC_METRIC_CLICKS["alias"]]]
+        .sum()
+    )
+    return df_clicks.reset_index() if ignore_index else df_clicks
+
+
 METRIC_ENGAGEMENT_RATE = {
     "id": "engagementRate",
     "alias": "Engagement Rate",
@@ -120,7 +133,7 @@ def fetch_data(ga_authentication):
     """Fetch analytics data using the analytics package."""
     import analytics.report_elements as elements
     from analytics.report_elements import get_data_df_from_fields
-    from analytics.entities import METRIC_SESSIONS
+    from analytics.entities import METRIC_SESSIONS, SYNTHETIC_METRIC_CLICKS
 
     # Calculate date ranges
     report_dates = elements.get_bounds_for_month_and_prev(CURRENT_MONTH)
@@ -174,12 +187,15 @@ def fetch_data(ga_authentication):
             print(f"  Filtered {n_suspicious} suspicious page path(s)")
 
     print("Fetching outbound links data...")
-    df_outbound = elements.get_outbound_links_change(
+    df_outbound = elements.get_one_period_change_df(
+        get_clicks_per_link_df,
+        [SYNTHETIC_METRIC_CLICKS],
         ncpi_catalog_params,
         start_date_current,
         end_date_current,
         start_date_prior,
         end_date_prior,
+        sort_results=[SYNTHETIC_METRIC_CLICKS],
     )
 
     print("Fetching filter selections data...")
