@@ -33,11 +33,15 @@ from constants import (
     OAUTH_PORT,
 )
 
+ANALYTICS_DIR = os.path.dirname(os.path.abspath(__file__))
+REPO_ROOT = os.path.dirname(ANALYTICS_DIR)
+
 
 def authenticate():
     """Authenticate using OAuth (interactive browser login)."""
     creds_path = os.environ.get(
-        "NCPI_ANALYTICS_REPORTING_CLIENT_SECRET_PATH", "../.env/ga4_credentials.json"
+        "NCPI_ANALYTICS_REPORTING_CLIENT_SECRET_PATH",
+        os.path.join(REPO_ROOT, ".credentials", "ga4_credentials.json"),
     )
     os.environ["NCPI_ANALYTICS_REPORTING_CLIENT_SECRET_PATH"] = creds_path
 
@@ -148,7 +152,7 @@ def fetch_data(ga_authentication):
     print("Fetching monthly traffic data...")
     df_monthly_traffic = elements.get_page_views_over_time_df(
         ncpi_catalog_params_all_time,
-        additional_data_path=HISTORIC_UA_DATA_PATH,
+        additional_data_path=os.path.join(ANALYTICS_DIR, HISTORIC_UA_DATA_PATH),
         additional_data_behavior=elements.ADDITIONAL_DATA_BEHAVIOR.ADD,
     )
 
@@ -274,7 +278,7 @@ def _export_df_as_json(df, col_map, change_col, filename, output_dir):
     print(f"  Wrote {filename} ({len(records)} records)")
 
 
-def export_data(data, output_dir="site/data"):
+def export_data(data, output_dir=os.path.join(ANALYTICS_DIR, "site", "data")):
     """Export DataFrames to JSON files."""
     os.makedirs(output_dir, exist_ok=True)
 

@@ -20,14 +20,15 @@ The `generate_static_site.py` script creates a static HTML site with interactive
 
 ### Generate fresh data
 
-1. Update `constants.py` with the current month
-2. Activate the venv and run the script:
+1. Save the GA4 OAuth client secret as `.credentials/ga4_credentials.json` at the repository root, or set `NCPI_ANALYTICS_REPORTING_CLIENT_SECRET_PATH` to its path
+2. Update `constants.py` with the current month
+3. Activate the venv and run the script:
    ```bash
    source ./venv/bin/activate
    python generate_static_site.py
    ```
-3. You'll be prompted to authenticate with Google (browser window opens)
-4. JSON files will be written to `site/data/`
+4. You'll be prompted to authenticate with Google (browser window opens)
+5. JSON files will be written to `site/data/`
 
 ### Run locally
 
