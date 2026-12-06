@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.22.1](https://github.com/NIH-NCPI/ncpi-dataset-catalog/compare/v0.22.0...v0.22.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* **deps:** bump sentence-transformers to 5.7.0 in both backend lock files, and anyio to 4.14.2 in `backend/generate_embeddings` ([#641](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/641)) ([60d3f3e](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/60d3f3ef8b7d166d82d62f0b315cd5990a24af70))
+
+
+### Chores
+
+* **deps:** bump anyio from 4.12.1 to 4.14.2 in /backend ([#628](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/628)) ([b9489fa](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/b9489fa0404ac2722eccdb30080ba71245c404e0))
+
 ## [0.22.0](https://github.com/NIH-NCPI/ncpi-dataset-catalog/compare/v0.21.2...v0.22.0) (2026-12-06)
 
 
