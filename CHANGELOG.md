@@ -1,5 +1,60 @@
 # Changelog
 
+## [0.22.0](https://github.com/NIH-NCPI/ncpi-dataset-catalog/compare/v0.21.2...v0.22.0) (2026-12-06)
+
+
+### Features
+
+* consolidate studies tables around an identity column with tag chips ([#458](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/458)) ([#464](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/464)) ([316db15](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/316db15056502f5993ceb50ecab954975a107ed2))
+* consolidate variable views around a concept identity column ([#459](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/459)) ([#465](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/465)) ([b5a2b70](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/b5a2b70c583f3db75810123b337177908d28052a))
+
+
+### Bug Fixes
+
+* analytics page tooltip background, logo size and released stylesheet ([#467](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/467)) ([#475](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/475)) ([86dd6ff](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/86dd6ff1615e546fc8d03e6197db6dc79e70cc91))
+* count each outbound link once and generate the September 2026 analytics report ([#457](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/457)) ([8072e41](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/8072e4163e292b049801db153ffd1052d98b03e8))
+* input placeholder truncated — support multi-line placeholder in search input ([#265](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/265)) ([#474](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/474)) ([5bd33e9](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/5bd33e9830f75954ac844d2836d6cc44b34e688b))
+* read the GA4 OAuth client secret from `.credentials/` ([#450](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/450)) ([526636c](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/526636c7e8fb1ab2af45d3b0b972f3338fcd4a25))
+
+
+### Chores
+
+* add Dependabot version updates for every package ecosystem ([#502](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/502)) ([1b544d3](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/1b544d3c0f473d2450cc2e221840de09a6a2d394))
+* bump `eslint-plugin-sonarjs` to 4.2.3 to clear the `minimatch` advisory ([#500](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/500)) ([#586](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/586)) ([2515cfa](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/2515cfa2e454c2b4bd35c8c0312083507455315c))
+* **deps-dev:** bump cross-spawn from 7.0.6 to 7.1.2 ([#593](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/593)) ([741d0f2](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/741d0f2dd802fcb1ba51817cac11ed21ff8a03ed))
+* **deps-dev:** bump pytest from 9.0.2 to 9.2.0 in /backend ([#541](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/541)) ([cf152a1](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/cf152a1c5e56d6add6186eeef0df35bde15ff214))
+* **deps:** bump certifi from 2026.2.25 to 2026.10.18 in /backend ([#590](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/590)) ([981a71f](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/981a71f7db3406a4faaeedbe0fe1bba37c9105f3))
+* **deps:** bump certifi from 2026.2.25 to 2026.10.18 in /backend/generate_embeddings ([#495](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/495)) ([a3133ff](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/a3133ff021e21f1e810e9314b2f49f2a044428b4))
+* **deps:** bump certifi from 2026.7.22 to 2026.11.20 in /analytics ([#555](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/555)) ([bde81bc](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/bde81bca1f1ef18a60c82a2ea5ce7096b36a19fe))
+* **deps:** bump fsspec from 2026.2.0 to 2026.6.0 in /backend/generate_embeddings ([#597](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/597)) ([06a2f1e](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/06a2f1e82861c6aaecebe1f91aeb4acfb33889c3))
+* **deps:** bump mcp from 1.26.0 to 1.30.0 in /backend ([#497](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/497)) ([1959c70](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/1959c705e7283478cd95898a0e01406f1afd9479))
+* **deps:** bump opentelemetry-api from 1.40.0 to 1.45.2 in /backend ([#494](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/494)) ([3d6ad37](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/3d6ad37399e3aab69489bfad403fc08f2209a5a9))
+* **deps:** bump pyasn1 from 0.6.4 to 0.6.5 in /analytics ([#491](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/491)) ([df72692](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/df72692c99049bade71f57c5917604ac63215a8b))
+* **deps:** bump pydantic-ai-slim from 1.67.0 to 1.107.7 in /backend ([#595](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/595)) ([0daf63f](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/0daf63f13324786c76357dde67c10d61bb164eb3))
+* **deps:** bump pyjwt from 2.11.0 to 2.15.0 in /backend ([#592](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/592)) ([27ad24b](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/27ad24b43d0190dcd01d370527ca6c12562c83a9))
+* **deps:** bump terser from 5.48.0 to 5.51.4 ([#591](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/591)) ([61d680d](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/61d680d1768cde32bf5ca5c44ad908ad595ce003))
+* **deps:** bump urllib3 from 2.7.0 to 2.8.0 in /analytics ([#557](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/557)) ([d953456](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/d9534568e82336762d0748525505012df8c599d4))
+* **deps:** bump urllib3 from 2.7.0 to 2.8.0 in /backend ([#600](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/600)) ([634ca2e](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/634ca2eb3112eea287271897dfd95d3034ff9846))
+* **deps:** bump werkzeug from 3.1.8 to 3.1.9 in /backend ([#599](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/599)) ([3664429](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/36644297f55dc4b1b3279e9a8d8cdff27d1b561a))
+* remove legacy google sheets analytics report generator ([#451](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/451)) ([#452](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/452)) ([de37cc1](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/de37cc11014bbcd976c0e05df88c993690617745))
+* replace `esrun` with `tsx` ([#499](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/499)) ([#624](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/624)) ([6f38d22](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/6f38d22130acdc749e79bb2535906cde51cb4188))
+* upgrade @databiosphere/findable-ui to v57.0.0 ([#460](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/460)) ([#463](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/463)) ([86f87a7](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/86f87a7333cb1bcdc84b70e3e2aa2dd53f2baa28))
+* upgrade @databiosphere/findable-ui to v58.0.0 ([#472](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/472)) ([#473](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/473)) ([161062f](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/161062f16709aff049716354202343bf97310f08))
+* upgrade `@databiosphere/findable-ui` to v63.0.0 ([#478](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/478)) ([#479](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/479)) ([c472b03](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/c472b03a91b3ae8e8095c8959cba773e3f2b32b0))
+* upgrade findable-ui to v60.0.0, bump next to 16.4.5 and run npm audit fix ([#476](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/476)) ([#477](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/477)) ([bcbe7ed](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/bcbe7ed2daa7f4662ed1f5833b84388f2a023bc9))
+* upgrade next.js and its packages to a release with the security fix ([#468](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/468)) ([#469](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/469)) ([7686d68](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/7686d680de5a5a796802a5f1494e9cbc307003e0))
+* use non-editable install for analytics package ([#454](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/454)) ([#455](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/455)) ([6eb8062](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/6eb80622b0819a5073f87904b4e397f2fc374e2f))
+
+
+### Code Refactoring
+
+* replace local seeddatabase copies with findable-ui's seeddatabase ([#462](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/462)) ([#466](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/466)) ([faacb46](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/faacb46eba834aedd6bfc63cde442ec4a0627f81))
+
+
+### Tests
+
+* update playwright e2e tests that have drifted from the app ([#470](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/470)) ([#471](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/471)) ([d3c963f](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/d3c963fabca436038636512aa1214c14a5be23d0))
+
 ## [0.21.2](https://github.com/NIH-NCPI/ncpi-dataset-catalog/compare/v0.21.1...v0.21.2) (2026-07-22)
 
 
