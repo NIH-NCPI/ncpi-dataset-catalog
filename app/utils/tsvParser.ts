@@ -14,13 +14,13 @@ type ReturnType = string | number | boolean;
 type FieldKey = string;
 
 /**
- * Returns the file contents parsed into a model shaped by FIELD, or as row arrays if FIELD is omitted.
+ * Returns the file contents parsed into a model shaped by FIELD.
  *
  * @param content - to be parsed
  * @param delimiter - csv delimiter
  * @param FIELD - fields
  * @param FIELD_TYPE - field types
- * @returns @see ReturnType[]
+ * @returns one record per data row, keyed by header name, with each value cast by its FIELD_TYPE.
  */
 export const parseContentRows = async function parseContentRows<T>(
   content: Buffer | string,
@@ -28,17 +28,16 @@ export const parseContentRows = async function parseContentRows<T>(
   FIELD: { [key: FieldKey]: string },
   FIELD_TYPE: { [key: FieldKey]: string }
 ): Promise<T[]> {
-  if (!FIELD) return parseCsv(content, { delimiter, relax_quotes: true });
   const keyTypes = Object.fromEntries(
     Object.entries(FIELD_TYPE).map(([header, type]) => [FIELD[header], type])
   );
   return parseCsv(content, {
     cast: (datum: string, info: CastingContext) =>
       info.header ? datum : parseDatumValue(datum, keyTypes[info.column]),
-    columns: (row: string[]) => row.map((header: string) => header),
+    columns: true,
     delimiter,
     relax_quotes: true,
-  });
+  }) as T[];
 };
 
 /**
