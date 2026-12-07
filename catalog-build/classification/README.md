@@ -6,13 +6,22 @@ organized in a 4-level hierarchy. 179K variables (42%) are currently classified.
 ## Prerequisites
 
 ```bash
-# Python venv (shared with the backend)
-cd backend && python -m venv .venv && .venv/bin/pip install -r requirements.txt
+# uv (https://docs.astral.sh/uv/), e.g.:
+brew install uv
 
 # Anthropic API key (for LLM steps)
 export ANTHROPIC_API_KEY='sk-ant-...'
 # or add to backend/.env
 ```
+
+The scripts run in the backend's uv project (`backend/.venv`), with its
+`classification` dependency group. The `make` targets sync that environment
+automatically. To run a script directly instead, use
+`uv run --project ../../backend --group classification python <script>.py`,
+or set up the environment once with
+`cd backend && uv sync --group classification`. Declare any new third-party
+import in that group in `backend/pyproject.toml` (or in its main dependencies,
+if the backend uses it too).
 
 ## Quick start
 
