@@ -1,13 +1,11 @@
-import { CHIP_PROPS } from "@databiosphere/findable-ui/lib/styles/common/mui/chip";
+import { CriterionChip } from "@databiosphere/findable-ui/lib/contracts/cc/CriterionChip/criterionChip";
 import { STACK_PROPS } from "@databiosphere/findable-ui/lib/styles/common/mui/stack";
 import { TYPOGRAPHY_PROPS } from "@databiosphere/findable-ui/lib/styles/common/mui/typography";
 import { useChatDispatch } from "@databiosphere/findable-ui/lib/views/ResearchView/state/hooks/UseChatDispatch/hook";
-import { CloseRounded } from "@mui/icons-material";
 import { Stack, Typography } from "@mui/material";
 import { RowData } from "@tanstack/react-table";
 import { Fragment, JSX } from "react";
 import { useMultiTurn } from "../../../../../../../../artifact/form";
-import { StyledChip } from "./filters.styles";
 import { Props } from "./types";
 import { getFilters } from "./utils";
 
@@ -70,10 +68,15 @@ export const Filters = <T extends RowData>({
             String(value),
             filter.categoryKey
           );
+          const onRemove = (): void => {
+            onSetQuery(
+              `Removed filter ${filter.categoryLabel}: ${displayValue}`
+            );
+            removeFilter(filter.categoryKey, String(value));
+          };
           return (
-            <StyledChip
+            <CriterionChip
               key={`${filter.categoryKey}-${value}`}
-              deleteIcon={<CloseRounded color="inherit" />}
               label={
                 <Fragment>
                   <Typography
@@ -88,14 +91,8 @@ export const Filters = <T extends RowData>({
                   </Typography>
                 </Fragment>
               }
-              onDelete={(): void => {
-                onSetQuery(
-                  `Removed filter ${filter.categoryLabel}: ${displayValue}`
-                );
-                removeFilter(filter.categoryKey, String(value));
-              }}
-              size={CHIP_PROPS.SIZE.MEDIUM}
-              variant={CHIP_PROPS.VARIANT.DEFAULT}
+              onClick={onRemove}
+              onDelete={onRemove}
             />
           );
         })

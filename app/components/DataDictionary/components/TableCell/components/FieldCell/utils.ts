@@ -1,6 +1,6 @@
-import { CHIP_PROPS } from "@databiosphere/findable-ui/lib/styles/common/mui/chip";
-import { ChipProps } from "@mui/material";
-import { Attribute } from "../../../../../../viewModelBuilders/dataDictionaryMapper/types";
+import { STATUS_CHIP_PROPS } from "@databiosphere/findable-ui/lib/contracts/cc/StatusChip/constants";
+import type { StatusChipProps } from "@databiosphere/findable-ui/lib/contracts/cc/StatusChip/types";
+import type { Attribute } from "../../../../../../viewModelBuilders/dataDictionaryMapper/types";
 
 /**
  * Builds string from the given attribute, for range and multivalued.
@@ -14,15 +14,16 @@ export function buildRange(attribute: Attribute): string {
 }
 
 /**
- * Builds ChipCell props from the given attribute, for required.
+ * Builds StatusChip props from the given attribute, for required.
  * @param attribute - The attribute.
- * @returns Model to be used as props for the Chip component.
+ * @returns Props for the StatusChip component.
  */
-export function buildRequired(attribute: Attribute): ChipProps {
+export function buildRequired(attribute: Attribute): StatusChipProps {
   const isRequired = Boolean(attribute.required);
   return {
-    color: isRequired ? CHIP_PROPS.COLOR.ERROR : CHIP_PROPS.COLOR.DEFAULT,
+    color: isRequired
+      ? STATUS_CHIP_PROPS.COLOR.ERROR
+      : STATUS_CHIP_PROPS.COLOR.DEFAULT,
     label: isRequired ? "Required" : "Not Required",
-    variant: CHIP_PROPS.VARIANT.STATUS,
   };
 }
