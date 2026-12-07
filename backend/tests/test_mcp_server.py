@@ -8,10 +8,16 @@ transport needed.
 from __future__ import annotations
 
 import json
+import sys
 import unittest.mock
 from pathlib import Path
 
+import anyio
 import pytest
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+from mcp.shared.memory import create_connected_server_and_client_session
+from mcp.types import TextContent
 
 from concept_search.index import ConceptIndex
 from concept_search.models import ConceptMatch, Facet
@@ -597,3 +603,113 @@ class TestGetCatalogStats:
         assert "platform" in counts
         assert "measurement" in counts
         assert counts["platform"] == 2  # BDC, AnVIL
+
+
+# ---------------------------------------------------------------------------
+# Protocol tests: through FastMCP (registration, argument parsing, result
+# serialization) over an in-memory session and over stdio
+# ---------------------------------------------------------------------------
+
+BACKEND_DIR = Path(__file__).resolve().parent.parent
+
+TOOL_NAMES = {
+    "browse_concepts",
+    "compute_consent_eligibility",
+    "get_catalog_stats",
+    "get_concept_children",
+    "get_study",
+    "list_facet_values",
+    "search_concepts",
+    "search_studies",
+    "search_variables",
+}
+
+
+def _text_payloads(content: list) -> list[object]:
+    return [json.loads(block.text) for block in content if isinstance(block, TextContent)]
+
+
+class TestMcpProtocol:
+    """The FastMCP server registers, parses and serializes each tool over MCP."""
+
+    async def test_lists_every_tool_with_its_parameters(self) -> None:
+        from mcp_catalog.server import mcp
+
+        async with create_connected_server_and_client_session(mcp) as session:
+            tools = {tool.name: tool for tool in (await session.list_tools()).tools}
+
+        assert set(tools) == TOOL_NAMES
+        search_studies = tools["search_studies"].inputSchema
+        assert search_studies["type"] == "object"
+        assert {"platform", "data_type", "focus", "consent_code"} <= set(
+            search_studies["properties"]
+        )
+        assert tools["search_variables"].inputSchema["required"] == ["concepts"]
+        assert tools["get_concept_children"].inputSchema["required"] == ["concept_id"]
+
+    @pytest.mark.usefixtures("_patch_index")
+    async def test_call_tool_returns_dict_result(self) -> None:
+        from mcp_catalog.server import mcp
+
+        async with create_connected_server_and_client_session(mcp) as session:
+            result = await session.call_tool("get_catalog_stats", {})
+
+        assert not result.isError
+        (payload,) = _text_payloads(result.content)
+        assert payload["study_count"] == 3
+        assert payload["facet_value_counts"]["platform"] == 2
+
+    @pytest.mark.usefixtures("_patch_index")
+    async def test_call_tool_returns_list_result(self) -> None:
+        from mcp_catalog.server import mcp
+
+        async with create_connected_server_and_client_session(mcp) as session:
+            result = await session.call_tool("browse_concepts", {})
+
+        assert not result.isError
+        names = {item["name"] for item in _text_payloads(result.content)}
+        assert names == {"Biomarkers", "Imaging"}
+        assert result.structuredContent is not None
+        assert {item["name"] for item in result.structuredContent["result"]} == names
+
+    @pytest.mark.usefixtures("_patch_index")
+    async def test_call_tool_parses_list_arguments(self) -> None:
+        from mcp_catalog.server import mcp
+
+        async with create_connected_server_and_client_session(mcp) as session:
+            result = await session.call_tool(
+                "search_studies", {"data_type": ["WES"], "platform": ["BDC"]}
+            )
+
+        assert not result.isError
+        (payload,) = _text_payloads(result.content)
+        assert payload["total"] == 1
+        assert {s["dbGapId"] for s in payload["studies"]} == {"phs000002"}
+
+    async def test_call_tool_rejects_missing_required_argument(self) -> None:
+        from mcp_catalog.server import mcp
+
+        async with create_connected_server_and_client_session(mcp) as session:
+            result = await session.call_tool("get_concept_children", {})
+
+        assert result.isError
+        (error,) = result.content
+        assert isinstance(error, TextContent)
+        assert "concept_id\n  Field required" in error.text
+
+    async def test_module_entry_point_serves_tools_over_stdio(self) -> None:
+        params = StdioServerParameters(
+            command=sys.executable,
+            args=["-m", "mcp_catalog"],
+            cwd=str(BACKEND_DIR),
+        )
+        with anyio.fail_after(30):
+            async with (
+                stdio_client(params) as (read, write),
+                ClientSession(read, write) as session,
+            ):
+                init = await session.initialize()
+                tools = await session.list_tools()
+
+        assert init.serverInfo.name == "ncpi-catalog"
+        assert {tool.name for tool in tools.tools} == TOOL_NAMES

@@ -1,17 +1,22 @@
 name: Backend checks
 
-# Lint + unit tests for the concept-search backend. Evals are intentionally
+# Lint + unit tests for the concept-search backend, and the generate_embeddings
+# tests. Both suites load the real embedding model. Evals are intentionally
 # excluded (-m "not evals"): they call the Anthropic API (cost, non-determinism,
 # would need a secret), so they run manually, not as a PR gate.
+# The catalog-build path holds the concept files and the embeddings built from
+# them, which a backend test compares.
 on:
   pull_request:
     paths:
       - "backend/**"
+      - "catalog-build/classification/output/*"
       - ".github/workflows/backend-checks.yml"
   push:
     branches: [main]
     paths:
       - "backend/**"
+      - "catalog-build/classification/output/*"
       - ".github/workflows/backend-checks.yml"
 
 concurrency:
@@ -25,6 +30,11 @@ permissions:
 jobs:
   backend:
     runs-on: ubuntu-latest
+    env:
+      # The model repo has no safetensors file, so transformers would also
+      # download a converted copy of the weights, doubling the cache to 836 MB.
+      DISABLE_SAFETENSORS_CONVERSION: "1"
+      MODEL_CACHE_PATH: ~/.cache/huggingface/hub/models--pritamdeka--S-PubMedBert-MS-MARCO
     defaults:
       run:
         working-directory: backend
@@ -39,4 +49,20 @@ jobs:
       - run: uv sync --frozen # fail if uv.lock is out of date (matches Dockerfile)
       - run: uv run ruff check concept_search/ tests/
       - run: uv run ruff format --check concept_search/ tests/
+      - uses: actions/cache/restore@v4
+        id: model-cache
+        with:
+          path: ${{ env.MODEL_CACHE_PATH }}
+          key: hf-S-PubMedBert-MS-MARCO
       - run: uv run python -m pytest tests/ -q -m "not evals"
+      # Save only on main: pull requests can restore main's cache, and a copy
+      # saved by a pull request could not be restored by any other.
+      - uses: actions/cache/save@v4
+        if: github.ref == 'refs/heads/main' && steps.model-cache.outputs.cache-hit != 'true'
+        with:
+          path: ${{ env.MODEL_CACHE_PATH }}
+          key: ${{ steps.model-cache.outputs.cache-primary-key }}
+      - run: uv sync --frozen
+        working-directory: backend/generate_embeddings
+      - run: uv run python -m unittest test_generate_embeddings
+        working-directory: backend/generate_embeddings
