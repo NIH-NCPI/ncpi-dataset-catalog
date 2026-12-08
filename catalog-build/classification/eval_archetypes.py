@@ -4,12 +4,11 @@ Each eval case sends a small set of variables (some belonging to the parent
 concept, some not) to the archetype LLM and checks whether misclassified
 variables land in `_rejected`.
 
-Usage:
-    python eval_archetypes.py                # Run evals
-    python eval_archetypes.py --model anthropic:claude-sonnet-4-5-20250929
+Usage (from catalog-build/classification; see README.md for setup):
+    make evals-archetypes                       # Run evals
 
-Requires:
-    pip install pydantic-evals
+    # Other flags, e.g. --model anthropic:claude-sonnet-4-5-20250929:
+    uv run --project ../../backend --group classification python eval_archetypes.py --model ...
 """
 
 from __future__ import annotations

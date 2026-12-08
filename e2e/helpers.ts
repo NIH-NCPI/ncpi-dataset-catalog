@@ -2,7 +2,7 @@ import {
   expect,
   type Locator,
   type Page,
-  type Response,
+  type Request,
 } from "@playwright/test";
 
 export const SEARCH_INPUT = 'textarea[name="ai-prompt"]';
@@ -40,15 +40,15 @@ export function getSubmitButton(page: Page): Locator {
 }
 
 /**
- * Returns true if the response is to a search request: a POST to the search
- * API (`/search`) or its filter-removal endpoint (`/search/filter`).
- * @param response - Playwright response.
- * @returns True if the response is a search response.
+ * Returns true if the request is a search request: a POST to the search API
+ * (`/search`) or its filter-removal endpoint (`/search/filter`).
+ * @param request - Playwright request.
+ * @returns True if the request is a search request.
  */
-function isSearchResponse(response: Response): boolean {
+export function isSearchRequest(request: Request): boolean {
   return (
-    response.request().method() === "POST" &&
-    SEARCH_PATH.test(new URL(response.url()).pathname)
+    request.method() === "POST" &&
+    SEARCH_PATH.test(new URL(request.url()).pathname)
   );
 }
 
@@ -78,10 +78,11 @@ export async function waitForResults(
   action: () => Promise<unknown>
 ): Promise<void> {
   // Register before the action so a fast response is not missed.
-  const response = page.waitForResponse(isSearchResponse, {
-    timeout: 60_000,
-  });
+  const searchResponse = page.waitForResponse(
+    (response) => isSearchRequest(response.request()),
+    { timeout: 60_000 }
+  );
   await action();
-  await response;
+  await searchResponse;
   await expect(getSubmitButton(page)).toBeEnabled({ timeout: 60_000 });
 }

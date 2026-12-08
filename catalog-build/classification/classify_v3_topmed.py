@@ -8,14 +8,14 @@ or gets null (no match).
 Pre-classification: component variables from topmed-seed-concepts.json that
 map to exactly one concept are auto-classified without an LLM call.
 
-Usage:
-    pip install "pydantic-ai-slim[anthropic]"
+Usage (from catalog-build/classification; see README.md for setup):
     export ANTHROPIC_API_KEY='...'
 
-    python classify_v3_topmed.py                      # All studies
-    python classify_v3_topmed.py --study phs000007    # Single study
-    python classify_v3_topmed.py --dry-run             # Preview
-    python classify_v3_topmed.py --concurrency 10      # Concurrent batches
+    make classify-v3                            # All studies
+    make classify-v3-study STUDY=phs000007      # Single study
+
+    # Other flags, e.g. --dry-run or --concurrency 10:
+    uv run --project ../../backend --group classification python classify_v3_topmed.py --dry-run
 """
 
 from __future__ import annotations

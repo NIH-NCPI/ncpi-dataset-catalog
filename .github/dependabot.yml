@@ -17,15 +17,7 @@ updates:
     open-pull-requests-limit: 100
 
   - package-ecosystem: "uv"
-    directories: ["/backend", "/backend/generate_embeddings"]
-    schedule:
-      interval: "monthly"
-    cooldown:
-      default-days: 7
-    open-pull-requests-limit: 100
-
-  - package-ecosystem: "pip"
-    directories: ["/analytics", "/catalog-build/classification"]
+    directories: ["/analytics", "/backend", "/backend/generate_embeddings"]
     schedule:
       interval: "monthly"
     cooldown:

@@ -1,0 +1,12 @@
+[project]
+name = "ncpi-analytics"
+version = "0.0.0"
+description = "Environment for generating the NCPI static analytics site."
+requires-python = ">=3.12"
+dependencies = ["analytics", "pandas"]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+analytics = { git = "https://github.com/DataBiosphere/data-browser.git", tag = "analytics-5.0.3", subdirectory = "analytics/analytics_package" }

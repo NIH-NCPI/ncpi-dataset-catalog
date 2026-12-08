@@ -6,14 +6,14 @@ go from N API calls down to ceil(total_vars / 100) calls.
 
 Output format: same per-study JSON as v3, written to llm-concepts-v4/.
 
-Usage:
-    pip install "pydantic-ai-slim[anthropic]"
+Usage (from catalog-build/classification; see README.md for setup):
     export ANTHROPIC_API_KEY='...'
 
-    python classify_v4.py                       # All studies
-    python classify_v4.py --study phs000007     # Single study
-    python classify_v4.py --dry-run              # Preview
-    python classify_v4.py --concurrency 10       # Concurrent batches
+    make classify                               # All studies
+    make classify-study STUDY=phs000007         # Single study
+
+    # Other flags, e.g. --dry-run or --concurrency 10:
+    uv run --project ../../backend --group classification python classify_v4.py --dry-run
 """
 
 from __future__ import annotations
