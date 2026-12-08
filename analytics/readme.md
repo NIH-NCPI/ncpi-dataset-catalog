@@ -4,15 +4,14 @@ This directory contains tools for generating analytics reports from Google Analy
 
 ## Installing the environment
 
-- Use Python 3.12.4
-- Run `python -m venv ./venv` to create a new environment under `./venv`
-- Run `source ./venv/bin/activate` to activate the environment
-- Run `pip install -r ./requirements.txt` to install requirements
+Dependencies are managed with [uv](https://docs.astral.sh/uv/), declared in `pyproject.toml` and pinned in `uv.lock`.
 
-## Deactivating/reactivating
+- Install uv, e.g. with `brew install uv` or `curl -LsSf https://astral.sh/uv/install.sh | sh`.
+- From this folder, run `uv sync`. This creates `./.venv`, provisions the Python version given in `.python-version`, and installs the `analytics` package from [data-browser](https://github.com/DataBiosphere/data-browser) along with its dependencies.
 
-- To deactivate the environment, run `deactivate`
-- To activate the environment again, run `source ./venv/bin/activate`
+There's no need to activate the environment: prefixing a command with `uv run` runs it in the environment, re-syncing first if the lock file has changed. If you'd rather activate it anyway, run `source ./.venv/bin/activate`, and `deactivate` to exit.
+
+To change dependencies (e.g. to move to a newer `analytics` release tag), edit `pyproject.toml` and run `uv lock` to update `uv.lock`.
 
 ## Generating Static Analytics Site
 
@@ -22,10 +21,9 @@ The `generate_static_site.py` script creates a static HTML site with interactive
 
 1. Save the GA4 OAuth client secret as `.credentials/ga4_credentials.json` at the repository root, or set `NCPI_ANALYTICS_REPORTING_CLIENT_SECRET_PATH` to its path
 2. Update `constants.py` with the current month
-3. Activate the venv and run the script:
+3. Run the script:
    ```bash
-   source ./venv/bin/activate
-   python generate_static_site.py
+   uv run python generate_static_site.py
    ```
 4. You'll be prompted to authenticate with Google (browser window opens)
 5. JSON files will be written to `site/data/`

@@ -7,12 +7,11 @@ the right concept_id or returns null for non-matching variables.
 Test cases are derived from TOPMed ground truth (topmed-seed-concepts.json)
 component variables — domain experts confirmed these concept mappings.
 
-Usage:
-    python eval_v3_topmed.py                # Run evals against live LLM
-    python eval_v3_topmed.py --model anthropic:claude-sonnet-4-5-20250929
+Usage (from catalog-build/classification; see README.md for setup):
+    make evals                                  # Run evals against live LLM
 
-Requires:
-    pip install pydantic-evals
+    # Other flags, e.g. --model anthropic:claude-sonnet-4-5-20250929:
+    uv run --project ../../backend --group classification python eval_v4.py --model ...
 """
 
 from __future__ import annotations

@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
 
 import {
-  FILTER_CHIP,
   getResultsTab,
   getSubmitButton,
+  isSearchRequest,
   SEARCH_INPUT,
   submitQuery,
   TABLE_BODY,
@@ -107,15 +107,22 @@ test.describe("Chat UI", () => {
   });
 
   test("empty query does not trigger a search", async ({ page }) => {
-    const submitButton = getSubmitButton(page);
+    const query = "type 1 diabetes studies on AnVIL";
+    const sentQueries: string[] = [];
+    page.on("request", (request) => {
+      if (isSearchRequest(request)) {
+        sentQueries.push(request.postDataJSON().query);
+      }
+    });
 
     await page.locator(SEARCH_INPUT).fill("");
-    await submitButton.click();
+    await getSubmitButton(page).click();
+    await expect(getSubmitButton(page)).toBeEnabled();
 
-    await expect(submitButton).toBeEnabled();
-    await expect(page.locator(FILTER_CHIP)).toHaveCount(0);
+    // A non-empty query gives the test a definite end point: a request the
+    // empty submit sends before this query's search completes is recorded.
+    await waitForResults(page, () => submitQuery(page, query));
 
-    const tab = getResultsTab(page);
-    await expect(tab).not.toBeVisible();
+    expect(sentQueries).toEqual([query]);
   });
 });
