@@ -7,8 +7,7 @@ for the static site.
 
 Usage:
     cd analytics
-    source ./venv/bin/activate
-    python generate_static_site.py
+    uv run python generate_static_site.py
 
 The script will:
 1. Authenticate with Google Analytics via OAuth (browser login)

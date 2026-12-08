@@ -5,7 +5,9 @@
 #   export ANTHROPIC_API_KEY='...'
 #   or set in ../../.env
 
-VENV = ../../backend/.venv/bin/python3
+# Runs in the backend uv project, with its "classification" dependency group
+# (synced on demand).
+PYTHON = uv run --quiet --project ../../backend --group classification python
 
 .PHONY: help seeds classify classify-study classify-v3 classify-v3-study evals evals-scaling evals-archetypes summary summary-detail summary-studies namespace phenx-vocab phenx-inject isa hierarchy v4 subconcepts expand expand-dry-run expand-parents archetypes archetypes-dry-run archetypes-concept reclassify reclassify-dry-run
 
@@ -39,103 +41,103 @@ help:
 
 # Extract seed concepts from TOPMed harmonized variable JSONs
 seeds:
-	$(VENV) extract_topmed_seeds.py
+	$(PYTHON) extract_topmed_seeds.py
 
 # Classify all studies with v4 multi-table batching
 classify:
-	$(VENV) classify_v4.py
+	$(PYTHON) classify_v4.py
 
 # Classify a single study (v4)
 classify-study:
-	$(VENV) classify_v4.py --study $(STUDY)
+	$(PYTHON) classify_v4.py --study $(STUDY)
 
 # Legacy v3 classifier (single-table per LLM call)
 classify-v3:
-	$(VENV) classify_v3_topmed.py
+	$(PYTHON) classify_v3_topmed.py
 
 classify-v3-study:
-	$(VENV) classify_v3_topmed.py --study $(STUDY)
+	$(PYTHON) classify_v3_topmed.py --study $(STUDY)
 
 # Run classifier evals
 evals:
-	$(VENV) eval_v4.py
+	$(PYTHON) eval_v4.py
 
 # Run archetype rejection evals (tests _rejected mechanism)
 evals-archetypes:
-	$(VENV) eval_archetypes.py
+	$(PYTHON) eval_archetypes.py
 
 # Test accuracy at scaled vocabulary sizes (78, 200, 500 concepts)
 evals-scaling:
-	$(VENV) eval_vocab_scaling.py
+	$(PYTHON) eval_vocab_scaling.py
 
 # Summarize classification results grouped by NCPI category
 summary:
-	$(VENV) summarize_v4.py
+	$(PYTHON) summarize_v4.py
 
 # Summary with example variables per concept
 summary-detail:
-	$(VENV) summarize_v4.py --examples
+	$(PYTHON) summarize_v4.py --examples
 
 # Top studies by match count
 summary-studies:
-	$(VENV) summarize_v4.py --by-study
+	$(PYTHON) summarize_v4.py --by-study
 
 # Transform v3 output → v4 (namespace prefixes + CUI)
 namespace:
-	$(VENV) namespace_v3_output.py
+	$(PYTHON) namespace_v3_output.py
 
 # Build PhenX concept vocabulary from protocol metadata
 phenx-vocab:
-	$(VENV) build_phenx_vocabulary.py
+	$(PYTHON) build_phenx_vocabulary.py
 
 # Inject PhenX ground-truth mappings into v4 output
 phenx-inject:
-	$(VENV) inject_phenx_mappings.py
+	$(PYTHON) inject_phenx_mappings.py
 
 # Generate ISA hierarchy via LLM (requires ANTHROPIC_API_KEY)
 isa:
-	$(VENV) build_concept_isa.py
+	$(PYTHON) build_concept_isa.py
 
 # Dump ISA hierarchy as markdown with variable counts
 hierarchy:
-	@$(VENV) show_hierarchy.py
+	@$(PYTHON) show_hierarchy.py
 
 # Generate sub-concepts for broad concepts (requires ANTHROPIC_API_KEY)
 subconcepts:
-	$(VENV) build_subconcepts.py
+	$(PYTHON) build_subconcepts.py
 
 # Expand vocabulary: add 14 new parent concepts + sub-concepts (requires ANTHROPIC_API_KEY)
 expand:
-	$(VENV) expand_vocabulary.py
+	$(PYTHON) expand_vocabulary.py
 
 # Dry-run: show prompts without calling LLM
 expand-dry-run:
-	$(VENV) expand_vocabulary.py --dry-run
+	$(PYTHON) expand_vocabulary.py --dry-run
 
 # Add parent concepts only, skip sub-concept generation
 expand-parents:
-	$(VENV) expand_vocabulary.py --parents-only
+	$(PYTHON) expand_vocabulary.py --parents-only
 
 # Generate archetypes for large concepts (requires ANTHROPIC_API_KEY)
 archetypes:
-	$(VENV) build_archetypes.py
+	$(PYTHON) build_archetypes.py
 
 # Dry-run: show archetype stats without calling LLM
 archetypes-dry-run:
-	$(VENV) build_archetypes.py --dry-run
+	$(PYTHON) build_archetypes.py --dry-run
 
 # Generate archetypes for a single concept: make archetypes-concept CONCEPT=topmed:ecg
 archetypes-concept:
-	$(VENV) build_archetypes.py --concept $(CONCEPT)
+	$(PYTHON) build_archetypes.py --concept $(CONCEPT)
 
 # Re-classify rejected variables in affected studies (run after make archetypes)
 # Only processes variables with concept_id=null — does not touch existing matches
 reclassify:
-	$(VENV) reclassify_rejected.py
+	$(PYTHON) reclassify_rejected.py
 
 # Dry-run: show how many null variables need reclassification
 reclassify-dry-run:
-	$(VENV) reclassify_rejected.py --dry-run
+	$(PYTHON) reclassify_rejected.py --dry-run
 
 # Full v4 pipeline: namespace → phenx-vocab → isa → phenx-inject
 v4: namespace phenx-vocab isa phenx-inject

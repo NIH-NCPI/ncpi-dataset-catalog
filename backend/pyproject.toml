@@ -24,6 +24,12 @@ dev = [
     "pytest-asyncio",
     "ruff",
 ]
+# Used by the scripts in catalog-build/classification (run via its Makefile).
+classification = [
+    "lxml",
+    "openpyxl",
+    "xlrd",
+]
 
 [tool.uv]
 find-links = ["https://download.pytorch.org/whl/cpu/torch"]
