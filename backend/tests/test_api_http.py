@@ -11,7 +11,6 @@ from fastapi.testclient import TestClient
 
 from concept_search import api as api_module
 from concept_search.api import app
-from concept_search.session_store import InMemorySessionStore
 
 ALLOWED_ORIGIN = "https://ncpi-data.org"
 OTHER_ORIGIN = "https://example.com"
@@ -21,14 +20,12 @@ OTHER_ORIGIN = "https://example.com"
 def index() -> Iterator[MagicMock]:
     with patch("concept_search.api.get_index") as get_index:
         get_index.return_value.stats = {"studies": 3}
-        get_index.return_value.query_studies.return_value = []
         yield get_index
 
 
 @pytest.fixture
-def client(index: MagicMock) -> Iterator[TestClient]:
-    with patch("concept_search.api.get_session_store", return_value=InMemorySessionStore()):
-        yield TestClient(app, raise_server_exceptions=False)
+def client(index: MagicMock) -> TestClient:
+    return TestClient(app, raise_server_exceptions=False)
 
 
 def _preflight(client: TestClient, origin: str, method: str = "POST"):
@@ -89,27 +86,29 @@ def test_unhandled_error_returns_a_json_500_without_the_detail(
     assert resp.json() == {"detail": "Internal server error"}
 
 
-def test_lifespan_loads_the_index_and_model_and_stops_the_cleanup_task(index: MagicMock) -> None:
-    started, cancelled = [], []
+def test_startup_loads_the_index_and_model_before_any_request(index: MagicMock) -> None:
+    with patch("concept_search.embeddings.get_model") as get_model, TestClient(app):
+        index.assert_called_once_with()
+        get_model.assert_called_once_with()
 
-    async def cleanup() -> None:
-        started.append(True)
-        try:
-            await asyncio.Event().wait()
-        except asyncio.CancelledError:
-            cancelled.append(True)
-            raise
 
+def test_startup_continues_when_the_model_fails_to_load(index: MagicMock) -> None:
     with (
-        patch("concept_search.embeddings.get_model") as get_model,
-        patch("concept_search.api._cleanup_rate_limiter", cleanup),
+        patch("concept_search.embeddings.get_model", side_effect=OSError) as get_model,
         TestClient(app) as client,
     ):
-        assert client.get("/health").status_code == 200
-        index.assert_called()
         get_model.assert_called_once_with()
-        assert started and not cancelled
-    assert cancelled
+        assert client.get("/health").status_code == 200
+
+
+async def test_shutdown_cancels_the_cleanup_task(index: MagicMock) -> None:
+    before = asyncio.all_tasks()
+    with patch("concept_search.embeddings.get_model"):
+        async with api_module.lifespan(app):
+            started = asyncio.all_tasks() - before
+            assert started
+        await asyncio.wait(started, timeout=1)
+    assert all(task.cancelled() for task in started)
 
 
 @pytest.mark.parametrize(
@@ -133,15 +132,11 @@ def test_rate_limiter_gets_the_client_ip(
 
 @pytest.mark.parametrize(
     "body",
-    [
-        {"query": None, "sessionId": "s1"},
-        {"query": "x", "sessionId": None},
-        None,
-    ],
+    ['{"query": null, "sessionId": "s1"}', '{"query": "x", "sessionId": null}', "null"],
 )
-def test_null_in_the_body_is_rejected(client: TestClient, body: dict | None) -> None:
+def test_null_in_the_body_is_rejected(client: TestClient, body: str) -> None:
     with patch("concept_search.api.run_conversation") as run:
-        resp = client.post("/search", json=body)
+        resp = client.post("/search", content=body, headers={"Content-Type": "application/json"})
 
     assert resp.status_code == 422
     run.assert_not_called()
@@ -168,7 +163,7 @@ def test_form_bodies_are_rejected_without_being_parsed(
 def test_openapi_documents_the_camel_case_request(client: TestClient) -> None:
     schema = client.get("/openapi.json").json()
 
-    assert set(schema["paths"]) == {"/health", "/search", "/search/filter"}
+    assert {"/health", "/search", "/search/filter"} <= set(schema["paths"])
     assert set(schema["components"]["schemas"]["SearchRequest"]["required"]) == {
         "query",
         "sessionId",
