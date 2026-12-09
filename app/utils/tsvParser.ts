@@ -37,7 +37,7 @@ export const parseContentRows = async function parseContentRows<T>(
     columns: true,
     delimiter,
     relax_quotes: true,
-  }) as T[];
+  });
 };
 
 /**
