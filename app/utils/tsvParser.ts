@@ -5,7 +5,7 @@
  * Service for AnVIL dashboard file system methods.
  */
 
-import { CastingContext, parse as parseCsv } from "csv-parse/sync";
+import { parse as parseCsv } from "csv-parse/sync";
 import fs from "fs";
 
 type ReturnType = string | number | boolean;
@@ -32,7 +32,7 @@ export const parseContentRows = async function parseContentRows<T>(
     Object.entries(FIELD_TYPE).map(([header, type]) => [FIELD[header], type])
   );
   return parseCsv(content, {
-    cast: (datum: string, info: CastingContext) =>
+    cast: (datum, info) =>
       info.header ? datum : parseDatumValue(datum, keyTypes[info.column]),
     columns: true,
     delimiter,
