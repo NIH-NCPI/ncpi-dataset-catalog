@@ -12,8 +12,8 @@ resolution-markers = [
 
 [[package]]
 name = "analytics"
-version = "5.0.3"
-source = { git = "https://github.com/DataBiosphere/data-browser.git?subdirectory=analytics%2Fanalytics_package&tag=analytics-5.0.3#e49d6f6b0e201fc5af29ae562dc83ab24f9f4bde" }
+version = "6.1.2"
+source = { git = "https://github.com/DataBiosphere/data-browser.git?subdirectory=analytics%2Fanalytics_package&tag=analytics-6.1.2#d856d832ce337db63311f0757022ea6bbcaae31a" }
 dependencies = [
     { name = "google-api-python-client" },
     { name = "google-auth-oauthlib" },
@@ -407,14 +407,10 @@ version = "0.0.0"
 source = { virtual = "." }
 dependencies = [
     { name = "analytics" },
-    { name = "pandas" },
 ]
 
 [package.metadata]
-requires-dist = [
-    { name = "analytics", git = "https://github.com/DataBiosphere/data-browser.git?subdirectory=analytics%2Fanalytics_package&tag=analytics-5.0.3" },
-    { name = "pandas" },
-]
+requires-dist = [{ name = "analytics", git = "https://github.com/DataBiosphere/data-browser.git?subdirectory=analytics%2Fanalytics_package&tag=analytics-6.1.2" }]
 
 [[package]]
 name = "numpy"

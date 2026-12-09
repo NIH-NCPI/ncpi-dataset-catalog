@@ -15,7 +15,9 @@ To change dependencies (e.g. to move to a newer `analytics` release tag), edit `
 
 ## Generating Static Analytics Site
 
-The `generate_static_site.py` script creates a static HTML site with interactive charts, suitable for hosting on GitHub Pages.
+The `generate_static_site.py` script creates a static HTML site with interactive charts, suitable for hosting on GitHub Pages. It calls `generate_site()` from the `analytics` package's [static site generator](https://github.com/DataBiosphere/data-browser/tree/main/analytics/analytics_package/analytics/static_site), which the data-browser apps' reports also use. The script holds only NCPI's configuration: branding, the GA4 property and the custom events to count.
+
+The package writes everything in `site/`: `index.html` from its template, `analytics.css` and `analytics.js` (copies of findable-ui's `static/` files), and the JSON files in `site/data/`. Don't edit those files by hand; change the package or the script's configuration, and regenerate. To pick up a newer template or findable-ui version, move the `analytics` tag in `pyproject.toml` to a newer release and run `uv lock`.
 
 ### Generate fresh data
 
@@ -26,7 +28,7 @@ The `generate_static_site.py` script creates a static HTML site with interactive
    uv run python generate_static_site.py
    ```
 4. You'll be prompted to authenticate with Google (browser window opens)
-5. JSON files will be written to `site/data/`
+5. The page, its stylesheet and script, and the JSON files in `site/data/` are written to `site/`
 
 ### Run locally
 
