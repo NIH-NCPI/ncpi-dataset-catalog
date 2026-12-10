@@ -12,8 +12,11 @@ import {
 
 const PHONE_VIEWPORT = { height: 664, width: 390 };
 const EXAMPLE_QUERY = "Diabetes studies with whole genome sequencing";
+const VARIABLE_QUERY = "what variables measure blood pressure?";
 const KEYBOARD_VISUAL_HEIGHT = 373;
 const NARROW_PHONE_VIEWPORT = { height: 640, width: 360 };
+const NARROW_FOOTER_MAX_HEIGHT = 56;
+const DESKTOP_VIEWPORT = { height: 720, width: 1280 };
 
 test.use({ viewport: PHONE_VIEWPORT });
 
@@ -204,6 +207,30 @@ test.describe("Research page on a phone", () => {
     await expect(resultsTab).toHaveAttribute("aria-selected", "true");
   });
 
+  test("shows the variables as stacked rows with a Download TSV button", async ({
+    page,
+  }) => {
+    await page.goto("/research/studies");
+    await waitForResults(page, () => submitQuery(page, VARIABLE_QUERY));
+
+    const resultsTab = getResultsTab(page);
+    await getPanel(page)
+      .getByRole("button", { name: /^See all \d+ variables →$/ })
+      .click();
+    await expect(resultsTab).toHaveAttribute("aria-selected", "true");
+    await expect(
+      page.getByRole("button", { name: "Download TSV" })
+    ).toBeInViewport({ ratio: 1 });
+
+    const row = page.locator(`${TABLE_BODY} .MuiTableRow-root`).first();
+    await row.locator("button[aria-expanded]").click();
+    for (const header of ["Description", "Study", "dbGap"]) {
+      await expect(row).toContainText(header);
+    }
+
+    await expectNoSidewaysScroll(page);
+  });
+
   test("keeps the Refine box above an on-screen keyboard", async ({ page }) => {
     // Headless Chromium has no on-screen keyboard: a stub visual viewport
     // shrinks the way a phone's does when its keyboard opens.
@@ -253,11 +280,39 @@ test.describe("Research page on a phone", () => {
 test.describe("Research page on a narrow phone", () => {
   test.use({ viewport: NARROW_PHONE_VIEWPORT });
 
-  test("wraps the footer instead of scrolling sideways", async ({ page }) => {
+  test("shows the compact footer, wrapped instead of scrolling sideways", async ({
+    page,
+  }) => {
     await page.goto("/research/studies");
     await page.locator(SEARCH_INPUT).waitFor({ state: "visible" });
+    // The links fit on one line in a fallback font; measure them in Inter.
+    await page.evaluate(() => document.fonts.ready);
 
-    await expect(page.locator("#footer")).toBeInViewport({ ratio: 1 });
+    const footer = page.locator("#footer");
+    await expect(footer.getByAltText("NCPI Dataset Catalog")).toBeHidden();
+    await expect(
+      footer.getByRole("link", { name: "Powered by Clever Canary" })
+    ).toBeVisible();
+    await expect(footer).toBeInViewport({ ratio: 1 });
+    expect((await getBox(footer)).height).toBeLessThanOrEqual(
+      NARROW_FOOTER_MAX_HEIGHT
+    );
     await expectNoSidewaysScroll(page, NARROW_PHONE_VIEWPORT.width);
+  });
+});
+
+test.describe("Research page on desktop", () => {
+  test.use({ viewport: DESKTOP_VIEWPORT });
+
+  test("hides the phone tab bar and the See all button", async ({ page }) => {
+    // A direct load, not a visit from the home page, inserts MUI's styles last.
+    await page.goto("/research/studies");
+    await waitForResults(page, () => submitQuery(page, EXAMPLE_QUERY));
+
+    await expect(getResultsTab(page)).toBeVisible();
+    await expect(getPanel(page).getByRole("tablist")).toBeHidden();
+    await expect(
+      getPanel(page).getByRole("button", { name: /^See all/ })
+    ).toBeHidden();
   });
 });

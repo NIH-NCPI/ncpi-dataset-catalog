@@ -8,7 +8,10 @@ export const StyledTabs = styled(Tabs)`
   margin: 16px 16px 0; /* the toggle above overlaps the next 16px */
   ${tabStyles}
 
+  /* Two classes, to outrank MUI's display: flex whichever loads last. */
   ${bpUpSm} {
-    display: none;
+    &.MuiTabs-root {
+      display: none;
+    }
   }
 `;

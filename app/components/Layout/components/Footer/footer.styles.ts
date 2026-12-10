@@ -48,7 +48,7 @@ export const StyledLinks = styled(Links, { shouldForwardProp })<CompactProps>`
       css`
         flex: 1;
         flex-direction: row;
-        flex-wrap: wrap; /* below about 375px the links don't fit on one line */
+        flex-wrap: wrap; /* below 383px the links don't fit on one line */
         gap: 4px 12px;
 
         a {

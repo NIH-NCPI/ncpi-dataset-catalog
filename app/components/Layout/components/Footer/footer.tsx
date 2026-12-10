@@ -19,7 +19,7 @@ import { Props } from "./types";
 /**
  * Renders the footer.
  * @param props - Component props.
- * @param props.compact - Whether, below the sm breakpoint, the footer is one line of text links.
+ * @param props.compact - Whether, below the sm breakpoint, the footer is a row of text links, without the logos and version tag, that wraps when the screen is too narrow.
  * @returns Footer.
  */
 export const Footer = ({ compact }: Props): JSX.Element => {

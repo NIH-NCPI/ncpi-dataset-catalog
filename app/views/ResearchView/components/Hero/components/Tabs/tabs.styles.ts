@@ -22,8 +22,11 @@ export const StyledTabs = styled(Tabs)`
   padding: 0 24px;
   ${tabStyles}
 
-  /* Phones use the phone tab bar in the conversation panel. */
+  /* Phones use the phone tab bar in the conversation panel. Two classes, to
+     outrank MUI's display: flex whichever loads last. */
   ${bpDownSm} {
-    display: none;
+    &.MuiTabs-root {
+      display: none;
+    }
   }
 `;
