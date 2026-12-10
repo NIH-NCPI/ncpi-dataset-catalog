@@ -1,0 +1,50 @@
+import { useScroll } from "@databiosphere/findable-ui/lib/views/ResearchView/assistant/components/Messages/hooks/UseScroll/hook";
+import { StyledStack } from "@databiosphere/findable-ui/lib/views/ResearchView/assistant/components/Messages/messages.styles";
+import { MessageSelector } from "@databiosphere/findable-ui/lib/views/ResearchView/assistant/components/Messages/selector/messageSelector";
+import { isAssistantMessage } from "@databiosphere/findable-ui/lib/views/ResearchView/state/guards/guards";
+import { AssistantMessage } from "@databiosphere/findable-ui/lib/views/ResearchView/state/types";
+import { Fragment, JSX } from "react";
+import { Response } from "../../../types/response";
+import { SeeAllButton } from "../SeeAllButton/seeAllButton";
+import { getSeeAllLabel } from "../SeeAllButton/utils";
+import { Props } from "./types";
+
+/**
+ * Renders the chat messages, as findable-ui's `Messages` does, with a "See all"
+ * button after the last message when it is an answer that found results.
+ * @param props - Component props.
+ * @param props.state - Chat state.
+ * @returns The messages list, or null with no messages.
+ */
+export const Messages = ({ state }: Props): JSX.Element | null => {
+  const ref = useScroll([state.messages]);
+  if (state.messages.length === 0) return null;
+  const lastIndex = state.messages.length - 1;
+  const last = state.messages[lastIndex];
+  const seeAllLabel = isAssistantMessage(last)
+    ? getSeeAllLabel((last as AssistantMessage<Response>).response)
+    : null;
+  return (
+    <StyledStack ref={ref} useFlexGap>
+      {state.messages.map((message, index) => {
+        const item = (
+          <MessageSelector isLast={index === lastIndex} message={message} />
+        );
+        if (!isAssistantMessage(message)) {
+          return <Fragment key={message.createdAt}>{item}</Fragment>;
+        }
+        // Every answer keeps the same wrapper, so a new message doesn't remount
+        // the answers before it, and useScroll's observer on the last child
+        // sees the answer grow along with its button.
+        return (
+          <div key={message.createdAt}>
+            {item}
+            {index === lastIndex && seeAllLabel && (
+              <SeeAllButton label={seeAllLabel} />
+            )}
+          </div>
+        );
+      })}
+    </StyledStack>
+  );
+};

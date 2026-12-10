@@ -29,6 +29,7 @@ import type { AppProps } from "next/app";
 import { JSX, useEffect } from "react";
 import TagManager from "react-gtm-module";
 import { Footer } from "../app/components/Layout/components/Footer/footer";
+import { LAYOUT_ID } from "../app/components/Layout/constants";
 import { getSearchApiUrl } from "../app/utils/searchApiUrl";
 import { MultiTurnQueryProvider } from "../app/views/ResearchView/artifact/form";
 import { BREAKPOINTS } from "../site-config/common/constants";
@@ -36,6 +37,7 @@ import { BREAKPOINTS } from "../site-config/common/constants";
 const FEATURE_FLAGS = Object.values(FEATURES);
 
 export interface PageProps {
+  compactFooter?: boolean;
   entityListType?: string;
   homePage?: boolean;
   pageDescription?: string;
@@ -62,6 +64,7 @@ function MyApp(props: AppPropsWithComponent): JSX.Element {
   const { floating, header } = layout || {};
   const theme = createAppTheme(themeOptions);
   const {
+    compactFooter = false,
     entityListType = "platforms",
     homePage,
     pageDescription,
@@ -94,7 +97,7 @@ function MyApp(props: AppPropsWithComponent): JSX.Element {
             <CssBaseline />
             <ServicesProvider>
               <SystemStatusProvider>
-                <AppLayout>
+                <AppLayout id={LAYOUT_ID}>
                   <ThemeProvider
                     theme={(theme: Theme): Theme =>
                       createTheme(
@@ -137,7 +140,7 @@ function MyApp(props: AppPropsWithComponent): JSX.Element {
                       </ExploreStateProvider>
                     </MultiTurnQueryProvider>
                   </ChatProvider>
-                  <Footer />
+                  <Footer compact={compactFooter} />
                 </AppLayout>
               </SystemStatusProvider>
             </ServicesProvider>

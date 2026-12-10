@@ -1,0 +1,263 @@
+import { expect, type Locator, type Page, test } from "@playwright/test";
+
+import {
+  FILTER_CHIP,
+  getResultsTab,
+  isSearchRequest,
+  SEARCH_INPUT,
+  submitQuery,
+  TABLE_BODY,
+  waitForResults,
+} from "./helpers";
+
+const PHONE_VIEWPORT = { height: 664, width: 390 };
+const EXAMPLE_QUERY = "Diabetes studies with whole genome sequencing";
+const KEYBOARD_VISUAL_HEIGHT = 373;
+const NARROW_PHONE_VIEWPORT = { height: 640, width: 360 };
+
+test.use({ viewport: PHONE_VIEWPORT });
+
+/**
+ * Runs the home page's example query and waits for the answer on the Research page.
+ * @param page - Playwright page.
+ */
+async function runExampleQuery(page: Page): Promise<void> {
+  await page.goto("/");
+  const chip = page.locator(
+    `button[type="submit"][data-query="${EXAMPLE_QUERY}"]`
+  );
+  await waitForResults(page, () => chip.click());
+  await page.waitForURL(/\/research\/studies/);
+}
+
+/**
+ * Returns an element's bounding box.
+ * @param locator - Element locator.
+ * @returns Bounding box.
+ * @throws Error when the element is not visible.
+ */
+async function getBox(
+  locator: Locator
+): Promise<{ height: number; width: number; x: number; y: number }> {
+  const box = await locator.boundingBox();
+  if (!box) throw new Error("Element is not visible");
+  return box;
+}
+
+/**
+ * Returns the conversation panel.
+ * @param page - Playwright page.
+ * @returns Conversation panel locator.
+ */
+function getPanel(page: Page): Locator {
+  return page.getByTestId("research-panel");
+}
+
+/**
+ * Returns the Search/Research toggle.
+ * @param page - Playwright page.
+ * @returns Toggle locator.
+ */
+function getToggle(page: Page): Locator {
+  return getPanel(page).locator(".MuiToggleButtonGroup-root");
+}
+
+/**
+ * Returns the Refine box.
+ * @param page - Playwright page.
+ * @returns Refine box locator.
+ */
+function getRefineBox(page: Page): Locator {
+  return getPanel(page).locator(SEARCH_INPUT);
+}
+
+/**
+ * Asserts that neither the document nor `main` scrolls sideways.
+ * @param page - Playwright page.
+ * @param width - Viewport width.
+ */
+async function expectNoSidewaysScroll(
+  page: Page,
+  width = PHONE_VIEWPORT.width
+): Promise<void> {
+  const widths = await page.evaluate(() => [
+    document.documentElement.scrollWidth,
+    document.querySelector("main")?.scrollWidth,
+  ]);
+  expect(widths).toEqual([width, width]);
+}
+
+test.describe("Research page on a phone", () => {
+  test("shows the answer, the Refine box and a one-line footer without sideways scrolling", async ({
+    page,
+  }) => {
+    await runExampleQuery(page);
+
+    await expect(getToggle(page)).toBeVisible();
+    await expect(
+      getPanel(page).locator(".assistant-message-markdown").last()
+    ).toBeInViewport();
+    await expect(getRefineBox(page)).toBeInViewport({ ratio: 1 });
+
+    const footer = page.locator("#footer");
+    await expect(footer).toBeInViewport({ ratio: 1 });
+    expect((await getBox(footer)).height).toBeLessThanOrEqual(40);
+
+    const messages = getPanel(page).locator("form > .MuiStack-root");
+    expect((await getBox(messages)).height).toBeGreaterThanOrEqual(
+      PHONE_VIEWPORT.height / 2
+    );
+
+    await expectNoSidewaysScroll(page);
+  });
+
+  test("shows the studies as stacked rows on the Results tab", async ({
+    page,
+  }) => {
+    await runExampleQuery(page);
+
+    await getResultsTab(page).click();
+    await expect(getRefineBox(page)).toBeHidden();
+
+    const row = page.locator(`${TABLE_BODY} .MuiTableRow-root`).first();
+    await expect(row).toBeInViewport();
+    const box = await getBox(row);
+    expect(box.x + box.width).toBeLessThanOrEqual(PHONE_VIEWPORT.width);
+
+    const expand = row.locator("button[aria-expanded]");
+    await expect(expand).toBeVisible();
+    await expand.click();
+    await expect(row).toContainText("Focus / Disease");
+
+    await expectNoSidewaysScroll(page);
+  });
+
+  test("downloads the studies as TSV from the Results tab", async ({
+    page,
+  }) => {
+    await runExampleQuery(page);
+
+    await getResultsTab(page).click();
+    const button = page.getByRole("button", { name: "Download TSV" });
+    await expect(button).toBeInViewport({ ratio: 1 });
+    const box = await getBox(button);
+    expect(box.x + box.width).toBeLessThanOrEqual(PHONE_VIEWPORT.width);
+    await expectNoSidewaysScroll(page);
+
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      button.click(),
+    ]);
+    expect(download.suggestedFilename()).toMatch(/\.tsv$/);
+  });
+
+  test("keeps the Results tab open when a filter is removed", async ({
+    page,
+  }) => {
+    await runExampleQuery(page);
+
+    await getResultsTab(page).click();
+    // waitForResults waits on the Send button, which the Results tab hides.
+    const searchResponse = page.waitForResponse((response) =>
+      isSearchRequest(response.request())
+    );
+    await page
+      .locator(FILTER_CHIP)
+      .first()
+      .locator(".MuiChip-deleteIcon")
+      .click();
+    await searchResponse;
+    await expect(getResultsTab(page)).toHaveAttribute("aria-selected", "true");
+    await expect(page.locator(TABLE_BODY)).toBeInViewport();
+  });
+
+  test("keeps an earlier answer in place when a follow-up arrives", async ({
+    page,
+  }) => {
+    await runExampleQuery(page);
+
+    const firstAnswer = getPanel(page)
+      .locator(".assistant-message-markdown")
+      .first();
+    await firstAnswer.evaluate((element) => {
+      Object.assign(element, { kept: true });
+    });
+    await waitForResults(page, () => submitQuery(page, "also with BMI data"));
+    await expect(
+      getPanel(page).locator(".assistant-message-markdown")
+    ).toHaveCount(2);
+    expect(
+      await firstAnswer.evaluate(
+        (element) => (element as Element & { kept?: boolean }).kept
+      )
+    ).toBe(true);
+  });
+
+  test("opens the Results tab from the See all button", async ({ page }) => {
+    await runExampleQuery(page);
+
+    const resultsTab = getResultsTab(page);
+    await expect(resultsTab).toHaveAttribute("aria-selected", "false");
+    await getPanel(page)
+      .getByRole("button", { name: /^See all \d+ studies →$/ })
+      .click();
+    await expect(resultsTab).toHaveAttribute("aria-selected", "true");
+  });
+
+  test("keeps the Refine box above an on-screen keyboard", async ({ page }) => {
+    // Headless Chromium has no on-screen keyboard: a stub visual viewport
+    // shrinks the way a phone's does when its keyboard opens.
+    await page.addInitScript(() => {
+      const stub = new EventTarget();
+      let height: number | null = null;
+      Object.defineProperty(stub, "height", {
+        get: () => height ?? window.innerHeight,
+      });
+      Object.defineProperty(stub, "scale", { get: () => 1 });
+      Object.defineProperty(window, "visualViewport", {
+        configurable: true,
+        get: () => stub,
+      });
+      Object.assign(window, {
+        setVisualHeight: (value: number): void => {
+          height = value;
+          stub.dispatchEvent(new Event("resize"));
+        },
+      });
+    });
+    await runExampleQuery(page);
+
+    const refineBox = getRefineBox(page);
+    await refineBox.click();
+    await page.evaluate(
+      (value) =>
+        (
+          window as unknown as { setVisualHeight: (value: number) => void }
+        ).setVisualHeight(value),
+      KEYBOARD_VISUAL_HEIGHT
+    );
+
+    await expect(getToggle(page)).toBeHidden();
+    await expect(page.locator("#footer")).toBeHidden();
+    expect((await getBox(page.locator("#app-layout"))).height).toBe(
+      KEYBOARD_VISUAL_HEIGHT
+    );
+    const box = await getBox(refineBox);
+    expect(box.y + box.height).toBeLessThanOrEqual(KEYBOARD_VISUAL_HEIGHT);
+
+    await refineBox.blur();
+    await expect(getToggle(page)).toBeVisible();
+  });
+});
+
+test.describe("Research page on a narrow phone", () => {
+  test.use({ viewport: NARROW_PHONE_VIEWPORT });
+
+  test("wraps the footer instead of scrolling sideways", async ({ page }) => {
+    await page.goto("/research/studies");
+    await page.locator(SEARCH_INPUT).waitFor({ state: "visible" });
+
+    await expect(page.locator("#footer")).toBeInViewport({ ratio: 1 });
+    await expectNoSidewaysScroll(page, NARROW_PHONE_VIEWPORT.width);
+  });
+});

@@ -1,4 +1,3 @@
-import { ResearchView } from "@databiosphere/findable-ui/lib/views/ResearchView/researchView";
 import { GetStaticPaths, GetStaticProps } from "next";
 import { ParsedUrlQuery } from "querystring";
 import { JSX } from "react";
@@ -7,13 +6,16 @@ import {
   RESEARCH_TYPE,
   ResearchType,
 } from "../../../app/views/ResearchView/artifact/types";
+import { Assistant } from "../../../app/views/ResearchView/assistant/assistant";
 import { StyledMain } from "../../../app/views/ResearchView/components/Main/main.styles";
+import { PhoneTabProvider } from "../../../app/views/ResearchView/phone/provider";
 
 interface Params extends ParsedUrlQuery {
   researchType: ResearchType;
 }
 
 interface Props {
+  compactFooter: boolean;
   pageTitle?: string;
   researchType: ResearchType;
 }
@@ -32,15 +34,20 @@ export const getStaticProps: GetStaticProps<Props, Params> = async ({
   params,
 }) => {
   return {
-    props: { pageTitle: "Research", researchType: params!.researchType },
+    props: {
+      compactFooter: true,
+      pageTitle: "Research",
+      researchType: params!.researchType,
+    },
   };
 };
 
 const Page = ({ researchType }: Props): JSX.Element => {
   return (
-    <ResearchView>
+    <PhoneTabProvider>
+      <Assistant />
       <Artifact researchType={researchType} />
-    </ResearchView>
+    </PhoneTabProvider>
   );
 };
 

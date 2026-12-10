@@ -1,7 +1,20 @@
+import {
+  bpDownSm,
+  bpUpSm,
+} from "@databiosphere/findable-ui/lib/styles/common/mixins/breakpoints";
+import { css } from "@emotion/react";
 import styled from "@emotion/styled";
 import { Grid } from "@mui/material";
+import { PHONE_TAB } from "../phone/constants";
+import { PhoneTab } from "../phone/types";
 
-export const StyledGrid = styled(Grid)`
+interface Props {
+  activeTab: PhoneTab;
+}
+
+export const StyledGrid = styled(Grid, {
+  shouldForwardProp: (prop) => prop !== "activeTab",
+})<Props>`
   align-content: flex-start;
   contain: size; /* fills the main row without growing it, so long results scroll inside the window */
   display: grid;
@@ -9,8 +22,11 @@ export const StyledGrid = styled(Grid)`
   gap: 0;
   grid-template-rows: auto 1fr;
   height: 100%;
-  min-width: 868px;
   overflow: hidden;
+
+  ${bpUpSm} {
+    min-width: 868px;
+  }
 
   form {
     align-content: flex-start;
@@ -19,5 +35,18 @@ export const StyledGrid = styled(Grid)`
     margin: 24px;
     min-width: 0;
     overflow: hidden;
+  }
+
+  ${bpDownSm} {
+    form {
+      margin: 16px;
+    }
+
+    /* On the Conversation tab the conversation fills the page. */
+    ${({ activeTab }) =>
+      activeTab === PHONE_TAB.CONVERSATION &&
+      css`
+        display: none;
+      `}
   }
 `;

@@ -13,3 +13,10 @@ export const StyledTitle = styled(Title)`
     line-height: 28px;
   }
 `;
+
+export const StyledHeader = styled.div`
+  align-items: center;
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+`;
