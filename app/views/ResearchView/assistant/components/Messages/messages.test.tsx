@@ -1,13 +1,22 @@
+import { useBreakpointHelper } from "@databiosphere/findable-ui/lib/hooks/useBreakpointHelper";
 import {
   ChatState,
   MESSAGE_TYPE,
 } from "@databiosphere/findable-ui/lib/views/ResearchView/state/types";
 import { createTheme, ThemeProvider } from "@mui/material";
-import { render } from "@testing-library/react";
+import { render, RenderResult, screen } from "@testing-library/react";
 import { JSX } from "react";
 import { PhoneTabProvider } from "../../../phone/provider";
 import { Response } from "../../../types/response";
 import { Messages } from "./messages";
+
+// jsdom has no matchMedia; each test sets whether the screen is a phone's.
+jest.mock("@databiosphere/findable-ui/lib/hooks/useBreakpointHelper", () => ({
+  ...jest.requireActual(
+    "@databiosphere/findable-ui/lib/hooks/useBreakpointHelper"
+  ),
+  useBreakpointHelper: jest.fn(),
+}));
 
 // findable-ui's markdown renderer loads ESM-only packages Jest can't run.
 // Like findable-ui's AssistantMessage, the stub renders nothing for an answer
@@ -53,18 +62,30 @@ function buildState(message: string | null, totalStudies: number): ChatState {
 }
 
 /**
- * Renders the messages and returns the stack's child count.
+ * Renders the messages on a phone or a wider screen.
  * @param state - Chat state.
- * @returns Number of elements in the messages stack.
+ * @param isPhone - Whether the screen is below the sm breakpoint.
+ * @returns Render result.
  */
-function countStackChildren(state: ChatState): number {
-  const { container } = render(
+function renderMessages(state: ChatState, isPhone: boolean): RenderResult {
+  jest.mocked(useBreakpointHelper).mockReturnValue(isPhone);
+  return render(
     <ThemeProvider theme={createTheme()}>
       <PhoneTabProvider>
         <Messages state={state} />
       </PhoneTabProvider>
     </ThemeProvider>
   );
+}
+
+/**
+ * Renders the messages and returns the stack's child count.
+ * @param state - Chat state.
+ * @param isPhone - Whether the screen is below the sm breakpoint.
+ * @returns Number of elements in the messages stack.
+ */
+function countStackChildren(state: ChatState, isPhone: boolean): number {
+  const { container } = renderMessages(state, isPhone);
   return (container.querySelector(".MuiStack-root") as Element)
     .childElementCount;
 }
@@ -80,14 +101,30 @@ describe("Messages", () => {
   });
 
   it("leaves out an answer with no text and no See all button", () => {
-    expect(countStackChildren(buildState(null, 0))).toBe(1);
+    expect(countStackChildren(buildState(null, 0), true)).toBe(1);
   });
 
   it("keeps an answer with no text when it has a See all button", () => {
-    expect(countStackChildren(buildState(null, 9))).toBe(2);
+    expect(countStackChildren(buildState(null, 9), true)).toBe(2);
   });
 
   it("keeps an answer with text", () => {
-    expect(countStackChildren(buildState("Found nothing.", 0))).toBe(2);
+    expect(countStackChildren(buildState("Found nothing.", 0), true)).toBe(2);
+  });
+
+  it("leaves out an answer with no text but with results on a wider screen", () => {
+    expect(countStackChildren(buildState(null, 9), false)).toBe(1);
+  });
+
+  it("shows the See all button on a phone", () => {
+    renderMessages(buildState("Found 9 studies.", 9), true);
+    expect(
+      screen.getByRole("button", { name: "See all 9 studies →" })
+    ).toBeTruthy();
+  });
+
+  it("renders no See all button on a wider screen", () => {
+    renderMessages(buildState("Found 9 studies.", 9), false);
+    expect(screen.queryByRole("button")).toBeNull();
   });
 });

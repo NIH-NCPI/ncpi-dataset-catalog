@@ -1,3 +1,7 @@
+import {
+  BREAKPOINT_FN_NAME,
+  useBreakpointHelper,
+} from "@databiosphere/findable-ui/lib/hooks/useBreakpointHelper";
 import { useScroll } from "@databiosphere/findable-ui/lib/views/ResearchView/assistant/components/Messages/hooks/UseScroll/hook";
 import { StyledStack } from "@databiosphere/findable-ui/lib/views/ResearchView/assistant/components/Messages/messages.styles";
 import { MessageSelector } from "@databiosphere/findable-ui/lib/views/ResearchView/assistant/components/Messages/selector/messageSelector";
@@ -11,19 +15,22 @@ import { Props } from "./types";
 
 /**
  * Renders the chat messages, as findable-ui's `Messages` does, with a "See all"
- * button after the last message when it is an answer that found results.
+ * button after the last message below the sm breakpoint, when it is an answer
+ * that found results. From sm up the results are beside the conversation.
  * @param props - Component props.
  * @param props.state - Chat state.
  * @returns The messages list, or null with no messages.
  */
 export const Messages = ({ state }: Props): JSX.Element | null => {
   const ref = useScroll([state.messages]);
+  const bpDownSm = useBreakpointHelper(BREAKPOINT_FN_NAME.DOWN, "sm");
   if (state.messages.length === 0) return null;
   const lastIndex = state.messages.length - 1;
   const last = state.messages[lastIndex];
-  const seeAllLabel = isAssistantMessage(last)
-    ? getSeeAllLabel((last as AssistantMessage<Response>).response)
-    : null;
+  const seeAllLabel =
+    bpDownSm && isAssistantMessage(last)
+      ? getSeeAllLabel((last as AssistantMessage<Response>).response)
+      : null;
   return (
     <StyledStack ref={ref} useFlexGap>
       {state.messages.map((message, index) => {

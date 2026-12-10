@@ -6,7 +6,7 @@ import { StyledButton } from "./seeAllButton.styles";
 import { Props } from "./types";
 
 /**
- * Renders the button that opens the Results tab, shown below the sm breakpoint.
+ * Renders the button that opens the phone Results tab.
  * @param props - Component props.
  * @param props.label - Button label.
  * @returns See all button.
