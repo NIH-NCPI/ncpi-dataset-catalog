@@ -301,16 +301,33 @@ test.describe("Research page on a narrow phone", () => {
   });
 });
 
+/**
+ * Moves the style tags of MUI's own emotion cache, whose class names start
+ * "css-", after this app's, so a rule of this app's that ties with MUI's on
+ * specificity loses, whatever order the page loaded them in.
+ * @param page - Playwright page.
+ */
+async function loadMuiStylesLast(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    document
+      .querySelectorAll('style[data-emotion^="css"]')
+      .forEach((tag) => document.head.append(tag));
+  });
+}
+
 test.describe("Research page on desktop", () => {
   test.use({ viewport: DESKTOP_VIEWPORT });
 
   test("hides the phone tab bar and the See all button", async ({ page }) => {
-    // A direct load, not a visit from the home page, inserts MUI's styles last.
     await page.goto("/research/studies");
     await waitForResults(page, () => submitQuery(page, EXAMPLE_QUERY));
+    await loadMuiStylesLast(page);
 
+    await expect(getPanel(page).locator(".MuiTabs-root")).toHaveCSS(
+      "display",
+      "none"
+    );
     await expect(getResultsTab(page)).toBeVisible();
-    await expect(getPanel(page).getByRole("tablist")).toBeHidden();
     await expect(
       getPanel(page).getByRole("button", { name: /^See all/ })
     ).toBeHidden();

@@ -31,6 +31,7 @@ export const StyledGrid = styled(Grid, {
   form {
     align-content: flex-start;
     box-sizing: border-box;
+    grid-row: 2; /* the 1fr row, also when the tabs above are hidden on a phone */
     height: unset;
     margin: 24px;
     min-width: 0;

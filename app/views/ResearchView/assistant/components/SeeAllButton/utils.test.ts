@@ -33,6 +33,14 @@ describe("getSeeAllLabel", () => {
     expect(getSeeAllLabel(buildResponse(3, 42))).toBe("See all 3 studies →");
   });
 
+  it('drops "all" and uses the singular for one study', () => {
+    expect(getSeeAllLabel(buildResponse(1, 0))).toBe("See 1 study →");
+  });
+
+  it('drops "all" and uses the singular for one variable', () => {
+    expect(getSeeAllLabel(buildResponse(0, 1))).toBe("See 1 variable →");
+  });
+
   it("returns null when nothing was found", () => {
     expect(getSeeAllLabel(buildResponse(0, 0))).toBeNull();
   });

@@ -33,15 +33,22 @@ export const Messages = ({ state }: Props): JSX.Element | null => {
         if (!isAssistantMessage(message)) {
           return <Fragment key={message.createdAt}>{item}</Fragment>;
         }
+        const showSeeAll = index === lastIndex && seeAllLabel !== null;
+        // An answer with no text renders nothing, so without the button it
+        // needs no wrapper either: an empty one would add a gap to the stack.
+        if (
+          !(message as AssistantMessage<Response>).response.message &&
+          !showSeeAll
+        ) {
+          return null;
+        }
         // Every answer keeps the same wrapper, so a new message doesn't remount
         // the answers before it, and useScroll's observer on the last child
         // sees the answer grow along with its button.
         return (
           <div key={message.createdAt}>
             {item}
-            {index === lastIndex && seeAllLabel && (
-              <SeeAllButton label={seeAllLabel} />
-            )}
+            {showSeeAll && <SeeAllButton label={seeAllLabel} />}
           </div>
         );
       })}
