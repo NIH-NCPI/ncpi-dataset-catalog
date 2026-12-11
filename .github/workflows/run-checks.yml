@@ -46,7 +46,7 @@ jobs:
           node-version-file: ".nvmrc"
       # Restore Next's compiler/build cache (setup-node's npm cache only
       # covers package downloads) — the full export takes ~16 minutes cold.
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: .next/cache
           key: ${{ runner.os }}-nextjs-${{ hashFiles('package-lock.json') }}-${{ hashFiles('**/*.js', '**/*.jsx', '**/*.ts', '**/*.tsx') }}
