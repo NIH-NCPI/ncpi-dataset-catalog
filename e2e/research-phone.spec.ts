@@ -343,11 +343,12 @@ test.describe("Study detail page on a phone", () => {
     const main = page.locator("main");
     await expect(main).toBeVisible();
 
-    // A script can scroll an overflow: hidden element, so scroll the way a person does.
-    await main.hover();
-    await page.mouse.wheel(500, 0);
-    await expect
-      .poll(() => main.evaluate((element) => element.scrollLeft))
-      .toBeGreaterThan(0);
+    // Check the overflow policy, not scrollLeft: a script can scroll an overflow: hidden element,
+    // and mobile WebKit has no mouse wheel.
+    await expect(main).toHaveCSS("overflow-x", "auto");
+    const isWiderThanScreen = await main.evaluate(
+      (element) => element.scrollWidth > element.clientWidth
+    );
+    expect(isWiderThanScreen).toBe(true);
   });
 });
