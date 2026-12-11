@@ -1,5 +1,10 @@
+import { StyledMain as BaseStyledMain } from "@databiosphere/findable-ui/lib/components/Layout/components/Main/main.styles";
 import styled from "@emotion/styled";
 import { Container } from "@mui/material";
+
+export const StyledMain = styled(BaseStyledMain)`
+  overflow-x: auto; /* the view is wider than a phone, so the page scrolls sideways */
+`;
 
 export const StyledGrid = styled("div")`
   align-items: flex-start;

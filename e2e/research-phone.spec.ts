@@ -17,6 +17,7 @@ const KEYBOARD_VISUAL_HEIGHT = 373;
 const NARROW_PHONE_VIEWPORT = { height: 640, width: 360 };
 const NARROW_FOOTER_MAX_HEIGHT = 56;
 const DESKTOP_VIEWPORT = { height: 720, width: 1280 };
+const STUDY_DETAIL_PATH = "/research/studies/phs000220";
 
 test.use({ viewport: PHONE_VIEWPORT });
 
@@ -331,5 +332,22 @@ test.describe("Research page on desktop", () => {
     await expect(
       getPanel(page).getByRole("button", { name: /^See all/ })
     ).toBeHidden();
+  });
+});
+
+test.describe("Study detail page on a phone", () => {
+  test("scrolls sideways to the parts of the view wider than the screen", async ({
+    page,
+  }) => {
+    await page.goto(STUDY_DETAIL_PATH);
+    const main = page.locator("main");
+    await expect(main).toBeVisible();
+
+    // A script can scroll an overflow: hidden element, so scroll the way a person does.
+    await main.hover();
+    await page.mouse.wheel(500, 0);
+    await expect
+      .poll(() => main.evaluate((element) => element.scrollLeft))
+      .toBeGreaterThan(0);
   });
 });
