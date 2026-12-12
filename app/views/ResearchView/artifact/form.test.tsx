@@ -157,8 +157,9 @@ describe("MultiTurnQueryProvider onSubmit", () => {
 
   it.each([
     [true, true, false],
-    [true, false, true],
+    [true, false, false],
     [false, true, true],
+    [false, false, true],
   ])(
     "on a phone %s, after a chip %s, leaves the prompt focused: %s",
     async (isPhone, fromChip, focused) => {

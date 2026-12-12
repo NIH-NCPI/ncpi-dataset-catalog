@@ -18,7 +18,6 @@ import {
   useRef,
 } from "react";
 import { getSearchApiUrl } from "../../../utils/searchApiUrl";
-import { isChipSubmit } from "../phone/utils";
 
 /**
  * Input placeholder shown from the first search response on, prompting the
@@ -189,10 +188,11 @@ export function MultiTurnQueryProvider({
       dispatch.onSetQuery(query);
       dispatch.onSetStatus(true);
       form.reset();
-      // findable-ui focuses the input when its form resets. On a phone, after a
-      // chip tap, that would open the keyboard over the answer. Some chip forms,
-      // such as the Results tab's welcome and /example-queries, have no input.
-      if (bpDownSm && isChipSubmit(e)) {
+      // findable-ui focuses the input when its form resets. On a phone that would
+      // keep the keyboard open over the answer, after a chip tap or a typed
+      // question. Some chip forms, such as the Results tab's welcome and
+      // /example-queries, have no input.
+      if (bpDownSm) {
         const prompt = form.elements.namedItem(FIELD_NAME.AI_PROMPT);
         if (prompt instanceof HTMLElement) prompt.blur();
       }

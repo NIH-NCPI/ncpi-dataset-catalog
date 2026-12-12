@@ -1,18 +1,4 @@
-import { FormEvent } from "react";
-import { getPhoneTabKey, isChipSubmit, isResearchRoute } from "./utils";
-
-/**
- * Builds a submit event from the given submitter.
- * @param submitter - Element that submitted the form, or null for the Enter key.
- * @returns Form submit event.
- */
-function submitEvent(
-  submitter: HTMLElement | null
-): FormEvent<HTMLFormElement> {
-  return {
-    nativeEvent: { submitter },
-  } as unknown as FormEvent<HTMLFormElement>;
-}
+import { getPhoneTabKey, isResearchRoute } from "./utils";
 
 describe("isResearchRoute", () => {
   it("is true for the Research page and its study pages", () => {
@@ -40,20 +26,5 @@ describe("getPhoneTabKey", () => {
     expect(getPhoneTabKey("/research/[researchType]")).not.toBe(
       getPhoneTabKey("/")
     );
-  });
-});
-
-describe("isChipSubmit", () => {
-  it("is true for a chip, whose data-query holds the query", () => {
-    const chip = document.createElement("button");
-    chip.dataset.query = "diabetes studies";
-    expect(isChipSubmit(submitEvent(chip))).toBe(true);
-  });
-
-  it("is false for the send button and for the Enter key", () => {
-    expect(isChipSubmit(submitEvent(document.createElement("button")))).toBe(
-      false
-    );
-    expect(isChipSubmit(submitEvent(null))).toBe(false);
   });
 });

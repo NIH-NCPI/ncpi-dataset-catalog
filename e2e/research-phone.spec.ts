@@ -206,6 +206,14 @@ test.describe("Research page on a phone", () => {
     await expect(getRefineBox(page)).not.toBeFocused();
   });
 
+  test("leaves the Refine box unfocused after sending a typed question", async ({
+    page,
+  }) => {
+    await page.goto("/research/studies");
+    await waitForResults(page, () => submitQuery(page, EXAMPLE_QUERY));
+    await expect(getRefineBox(page)).not.toBeFocused();
+  });
+
   test("searches from an /example-queries chip", async ({ page }) => {
     await page.goto("/example-queries");
     const chip = page.locator("button[type='submit'][data-query]").first();
