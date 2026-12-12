@@ -190,9 +190,11 @@ export function MultiTurnQueryProvider({
       dispatch.onSetStatus(true);
       form.reset();
       // findable-ui focuses the input when its form resets. On a phone, after a
-      // chip tap, that would open the keyboard over the answer.
+      // chip tap, that would open the keyboard over the answer. Some chip forms,
+      // such as the Results tab's welcome and /example-queries, have no input.
       if (bpDownSm && isChipSubmit(e)) {
-        (form.elements.namedItem(FIELD_NAME.AI_PROMPT) as HTMLElement).blur();
+        const prompt = form.elements.namedItem(FIELD_NAME.AI_PROMPT);
+        if (prompt instanceof HTMLElement) prompt.blur();
       }
       options.onMutate?.(form, query);
 

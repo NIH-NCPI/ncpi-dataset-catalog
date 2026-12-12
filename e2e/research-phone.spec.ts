@@ -206,6 +206,14 @@ test.describe("Research page on a phone", () => {
     await expect(getRefineBox(page)).not.toBeFocused();
   });
 
+  test("searches from an /example-queries chip", async ({ page }) => {
+    await page.goto("/example-queries");
+    const chip = page.locator("button[type='submit'][data-query]").first();
+    await waitForResults(page, () => chip.click());
+    await page.waitForURL(/\/research\/studies/);
+    await expect(getResultsTab(page)).toBeVisible();
+  });
+
   test("opens the Results tab from the See all button", async ({ page }) => {
     await runExampleQuery(page);
 
