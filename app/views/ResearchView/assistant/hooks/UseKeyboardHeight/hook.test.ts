@@ -3,7 +3,11 @@ import { useKeyboardHeight } from "./hook";
 
 const WINDOW_HEIGHT = 664;
 
-type VisualViewportStub = EventTarget & { height: number; scale: number };
+type VisualViewportStub = EventTarget & {
+  height: number;
+  offsetTop: number;
+  scale: number;
+};
 
 /**
  * Replaces `window.visualViewport` with an event target whose height the test sets.
@@ -12,6 +16,7 @@ type VisualViewportStub = EventTarget & { height: number; scale: number };
 function stubVisualViewport(): VisualViewportStub {
   const viewport = Object.assign(new EventTarget(), {
     height: WINDOW_HEIGHT,
+    offsetTop: 0,
     scale: 1,
   });
   Object.defineProperty(window, "visualViewport", {
@@ -19,6 +24,10 @@ function stubVisualViewport(): VisualViewportStub {
     value: viewport,
   });
   Object.defineProperty(window, "innerHeight", {
+    configurable: true,
+    value: WINDOW_HEIGHT,
+  });
+  Object.defineProperty(document.documentElement, "clientHeight", {
     configurable: true,
     value: WINDOW_HEIGHT,
   });
@@ -38,6 +47,42 @@ function resize(viewport: VisualViewportStub, height: number): void {
 }
 
 describe("useKeyboardHeight", () => {
+  // jsdom has no window.scrollTo.
+  beforeEach(() => {
+    window.scrollTo = jest.fn();
+  });
+
+  it("detects the keyboard when innerHeight shrinks with it, as on iOS 27", () => {
+    const viewport = stubVisualViewport();
+    const { result } = renderHook(() => useKeyboardHeight(true));
+    Object.defineProperty(window, "innerHeight", {
+      configurable: true,
+      value: 344,
+    });
+    resize(viewport, 344);
+    expect(result.current).toBe(344);
+  });
+
+  it("scrolls back to the top each time iOS scrolls while the keyboard is open", () => {
+    const viewport = stubVisualViewport();
+    renderHook(() => useKeyboardHeight(true));
+    viewport.offsetTop = 331;
+    resize(viewport, 344);
+    expect(window.scrollTo).toHaveBeenCalledTimes(1);
+    expect(window.scrollTo).toHaveBeenLastCalledWith(0, 0);
+    viewport.offsetTop = 133;
+    viewport.dispatchEvent(new Event("scroll"));
+    expect(window.scrollTo).toHaveBeenCalledTimes(2);
+  });
+
+  it("leaves the scroll alone while the keyboard is closed", () => {
+    const viewport = stubVisualViewport();
+    renderHook(() => useKeyboardHeight(true));
+    viewport.offsetTop = 133;
+    viewport.dispatchEvent(new Event("scroll"));
+    expect(window.scrollTo).not.toHaveBeenCalled();
+  });
+
   it("returns the visual viewport's height once it shrinks while focused", () => {
     const viewport = stubVisualViewport();
     const { result } = renderHook(() => useKeyboardHeight(true));
@@ -87,6 +132,7 @@ describe("useKeyboardHeight", () => {
     expect(heights.slice(blurIndex)).not.toContain(373);
     expect(result.current).toBeNull();
     expect(removeSpy).toHaveBeenCalledWith("resize", expect.any(Function));
+    expect(removeSpy).toHaveBeenCalledWith("scroll", expect.any(Function));
     resize(viewport, 300);
     expect(result.current).toBeNull();
   });
