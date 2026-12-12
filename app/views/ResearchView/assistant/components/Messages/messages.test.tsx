@@ -139,6 +139,22 @@ describe("Messages", () => {
     expect(stack.lastElementChild?.contains(buttons[0])).toBe(true);
   });
 
+  it.each([
+    [true, true, true],
+    [true, false, false],
+    [false, true, false],
+  ])(
+    "on a phone %s, while loading %s, shows the loading icon: %s",
+    (isPhone, loading, shown) => {
+      const state = buildState("Found 9 studies.", 9);
+      state.status = { loading };
+      renderMessages(state, isPhone);
+      expect(screen.queryByRole("status", { name: "Searching" }) !== null).toBe(
+        shown
+      );
+    }
+  );
+
   it("renders no See all button on a wider screen", () => {
     renderMessages(buildState("Found 9 studies.", 9), false);
     expect(screen.queryByRole("button")).toBeNull();

@@ -214,6 +214,18 @@ test.describe("Research page on a phone", () => {
     await expect(getRefineBox(page)).not.toBeFocused();
   });
 
+  test("shows a loading icon in the conversation while a search runs", async ({
+    page,
+  }) => {
+    await page.goto("/research/studies");
+    const searching = getPanel(page).getByRole("status", { name: "Searching" });
+    await waitForResults(page, async () => {
+      await submitQuery(page, EXAMPLE_QUERY);
+      await expect(searching).toBeInViewport();
+    });
+    await expect(searching).toHaveCount(0);
+  });
+
   test("searches from an /example-queries chip", async ({ page }) => {
     await page.goto("/example-queries");
     const chip = page.locator("button[type='submit'][data-query]").first();
