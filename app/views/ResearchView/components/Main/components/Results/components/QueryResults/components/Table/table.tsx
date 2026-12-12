@@ -1,7 +1,6 @@
 import { ROW_DIRECTION } from "@databiosphere/findable-ui/lib/components/Table/common/entities";
 import { TableBody } from "@databiosphere/findable-ui/lib/components/Table/components/TableBody/tableBody";
 import { TableHead } from "@databiosphere/findable-ui/lib/components/Table/components/TableHead/tableHead";
-import { useVirtualization } from "@databiosphere/findable-ui/lib/components/Table/hooks/UseVirtualization/hook";
 import { GridTable } from "@databiosphere/findable-ui/lib/components/Table/table.styles";
 import { getColumnTrackSizing } from "@databiosphere/findable-ui/lib/components/TableCreator/options/columnTrackSizing/utils";
 import {
@@ -12,6 +11,7 @@ import { TableContainer } from "@mui/material";
 import { RowData } from "@tanstack/react-table";
 import { JSX } from "react";
 import { TableToolbar } from "./components/TableToolbar/tableToolbar";
+import { useTableVirtualization } from "./hooks/UseTableVirtualization/hook";
 import { StyledRoundedPaper } from "./table.styles";
 import { Props } from "./types";
 
@@ -28,7 +28,7 @@ export const Table = <T extends RowData>({ table }: Props<T>): JSX.Element => {
   const rowDirection = bpDownSm
     ? ROW_DIRECTION.VERTICAL
     : ROW_DIRECTION.DEFAULT;
-  const { rows, scrollElementRef, virtualizer } = useVirtualization({
+  const { rows, scrollElementRef, virtualizer } = useTableVirtualization({
     pageScroll: bpDownSm,
     rowDirection,
     table,

@@ -17,6 +17,7 @@ const KEYBOARD_VISUAL_HEIGHT = 373;
 const NARROW_PHONE_VIEWPORT = { height: 640, width: 360 };
 const NARROW_FOOTER_MAX_HEIGHT = 56;
 const DESKTOP_VIEWPORT = { height: 720, width: 1280 };
+const MAX_RENDERED_ROWS = 100;
 const STUDY_LINK = `${TABLE_BODY} a[href^="/research/studies/phs"]`;
 
 test.use({ viewport: PHONE_VIEWPORT });
@@ -255,6 +256,30 @@ test.describe("Research page on a phone", () => {
     });
     expect(tableHeight).toBeGreaterThan(PHONE_VIEWPORT.height * 0.75);
     await expectNoSidewaysScroll(page);
+  });
+
+  test("virtualizes the Results table where scroll-driven animations aren't supported", async ({
+    page,
+  }) => {
+    // Firefox and Safari before 26 lack them; findable-ui then falls back to the
+    // table's own box, which on this tab has no height limit.
+    await page.addInitScript(() => {
+      const supports = CSS.supports.bind(CSS);
+      CSS.supports = ((condition: string, value?: string): boolean => {
+        if (condition.includes("timeline-scope")) return false;
+        return value === undefined
+          ? supports(condition)
+          : supports(condition, value);
+      }) as typeof CSS.supports;
+    });
+    await page.goto("/research/studies");
+    await waitForResults(page, () => submitQuery(page, VARIABLE_QUERY));
+    await getResultsTab(page).click();
+
+    const rows = page.locator(`${TABLE_BODY} .MuiTableRow-root`);
+    await expect(rows.first()).toBeInViewport();
+    // The variables query returns 500 rows; only those near the screen render.
+    expect(await rows.count()).toBeLessThan(MAX_RENDERED_ROWS);
   });
 
   test("keeps the Refine box above an on-screen keyboard", async ({ page }) => {
