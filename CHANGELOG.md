@@ -1,5 +1,55 @@
 # Changelog
 
+## [0.22.1](https://github.com/NIH-NCPI/ncpi-dataset-catalog/compare/v0.22.0...v0.22.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* clear the `minimatch` and `glob` alerts with scoped overrides on jest 30 ([#621](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/621), [#622](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/622)) ([#690](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/690)) ([e9844bf](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/e9844bfe3d151087a63138c0b782144a54997fe7))
+* **deps:** bump sentence-transformers to 5.7.0 in both backend lock files, and anyio to 4.14.2 in `backend/generate_embeddings` ([#641](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/641)) ([60d3f3e](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/60d3f3ef8b7d166d82d62f0b315cd5990a24af70))
+* **deps:** bump transformers to 5.10.1 in `backend/uv.lock` ([#651](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/651)) ([49935e3](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/49935e3904e8a40e1df16ee0a1093e887131634b))
+* make `tsvparser` compile with `csv-parse` 7 types ([#645](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/645)) ([#649](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/649)) ([b6b61b0](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/b6b61b0d51426719c61de060f41e3df0b2cd5ea5))
+* send the `chat_submitted` analytics event from the site's search provider ([#692](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/692)) ([#694](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/694)) ([38811fc](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/38811fc1acdb016706d4cbd78b62652fd0c94c12))
+
+
+### Chores
+
+* bump `typescript-eslint` to 8.75.0 to clear a `minimatch` advisory path ([#501](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/501)) ([#674](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/674)) ([b0d17c8](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/b0d17c8dfdc2e301e6724382960e76051ff50e54))
+* **deps:** bump anyio from 4.12.1 to 4.14.2 in /backend ([#628](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/628)) ([b9489fa](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/b9489fa0404ac2722eccdb30080ba71245c404e0))
+* **deps:** bump cryptography from 46.0.5 to 50.0.0 in /backend ([#598](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/598)) ([4e892c7](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/4e892c77c0b4d650cbf46c76a27178f56e6b219f))
+* **deps:** bump csv-parse from 5.6.0 to 7.0.3 ([#579](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/579)) ([9e87c93](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/9e87c9353674986ade0bab34b99a1fe1e1cd938e))
+* **deps:** bump fastapi from 0.135.1 to 0.165.0 in /backend ([#529](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/529)) ([d509945](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/d509945f2f19b18ec0264e1ad8665fde7928ac8a))
+* **deps:** bump filelock from 3.25.1 to 4.3.0 in /backend/generate_embeddings ([#627](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/627)) ([245ac39](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/245ac39144741ae70443384326cddbbb4544b4e4))
+* **deps:** bump filelock from 3.25.1 to 4.3.2 in /backend ([#659](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/659)) ([6e83598](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/6e835986c4fcd6f3d49edc400819505e12736fd3))
+* **deps:** bump fsspec from 2026.2.0 to 2026.6.0 in /backend ([#629](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/629)) ([2fac153](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/2fac1539da34915a478aa25be35beaf4bd260efa))
+* **deps:** bump idna from 3.11 to 3.15 in /backend/generate_embeddings ([#671](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/671)) ([2dbbd8c](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/2dbbd8c822e7419f162ee22696e8c50babce505d))
+* **deps:** bump oauthlib from 3.3.1 to 4.0.1 in /analytics ([#670](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/670)) ([3f26097](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/3f260970852af18f33f2e0c8cd761a846d014fa8))
+* **deps:** bump pydantic-settings from 2.13.1 to 2.14.2 in /backend ([#635](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/635)) ([3440863](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/34408630f58b78d1f452fab0373948c0578b4a53))
+* **deps:** bump pygments from 2.19.2 to 2.20.0 in /backend ([#672](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/672)) ([0c112f5](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/0c112f5695cde65f85b465b91ad84814cb8a92c1))
+* **deps:** bump pygments from 2.19.2 to 2.20.0 in /backend/generate_embeddings ([#637](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/637)) ([c46e988](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/c46e9881ef8e92c29d9930643f845bd8edc3a732))
+* **deps:** bump python-multipart from 0.0.22 to 0.0.31 in /backend ([#631](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/631)) ([b29d681](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/b29d6817695ef2cef6082b6228fd9d6dd9a0b2e5))
+* **deps:** bump setuptools from 82.0.1 to 84.1.0 in /backend ([#594](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/594)) ([7dd82eb](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/7dd82eb68966a0cb0837ded5d609cf1b882e0c84))
+* **deps:** bump setuptools from 82.0.1 to 84.1.0 in /backend/generate_embeddings ([#626](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/626)) ([84f4d20](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/84f4d202602970cc3f27ba91184187121848912e))
+* **deps:** bump torch from 2.10.0 to 2.13.0 in /backend ([#673](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/673)) ([5344bd6](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/5344bd68745243c3aac66403489797e04167506e))
+* **deps:** bump torch from 2.10.0 to 2.13.0 in /backend/generate_embeddings ([#633](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/633)) ([3f88d18](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/3f88d189187814ed7177ff2a35f374978de694ff))
+* **deps:** bump transformers from 5.3.0 to 5.10.1 in /backend/generate_embeddings ([#630](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/630)) ([85e604e](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/85e604eaf63e654813f2890ce382dba06ccd3197))
+* generate the analytics report with data-browser's shared template, for November 2026 ([#681](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/681)) ([4bd047f](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/4bd047f5a987d9f61bb02ef4452effa5a8aac60a))
+* move analytics and classification from pip to uv ([#625](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/625)) ([#642](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/642)) ([7d0991b](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/7d0991b2e120230ccb791ef28790aaaba0d97f6e))
+* move the analytics report to `analytics-6.2.0` and regenerate November 2026 ([#698](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/698)) ([64bfc5a](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/64bfc5a7d574955f6b5001a456590eb397652181))
+* upgrade findable-ui to v64 and render research filters with `CriterionChip` ([#498](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/498)) ([#643](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/643)) ([d0d02bb](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/d0d02bbcc2e7cbc3e4d9dead381cb753fdbec32e))
+
+
+### Code Refactoring
+
+* let `parseContentRows` infer the `cast` callback's types, dropping `CastingContext` ([#682](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/682)) ([#684](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/684)) ([583d3b4](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/583d3b410fd79fb9750c844f2929c08b2a661421))
+
+
+### Tests
+
+* cover `csv-parse`'s quote, comma-delimiter and dbGaP CSV paths ([#683](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/683)) ([#686](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/686)) ([0e67c6b](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/0e67c6bb64e9b946f8cc4fbe6819961101cabaa7))
+* cover the HTTP layer of the concept search API ([#653](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/653)) ([#676](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/676)) ([b60d01f](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/b60d01fd1cee21ce74a74ba6b2f8d6a6d43c9997))
+* make the empty-query e2e test assert no search request is sent ([#587](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/587)) ([#644](https://github.com/NIH-NCPI/ncpi-dataset-catalog/issues/644)) ([f930a33](https://github.com/NIH-NCPI/ncpi-dataset-catalog/commit/f930a339f23f2ab2112b7c8309973c1f76f61ad4))
+
 ## [0.22.0](https://github.com/NIH-NCPI/ncpi-dataset-catalog/compare/v0.21.2...v0.22.0) (2026-12-06)
 
 
