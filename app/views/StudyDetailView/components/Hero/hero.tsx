@@ -64,7 +64,9 @@ export const Hero = ({
           const studyParams = v ? [study.dbGapId, v] : [study.dbGapId];
           Router.push({ query: { researchType, studyParams } });
         }}
+        scrollButtons={false}
         value={subpath}
+        variant="scrollable" /* on a phone the tabs are wider than the screen */
       >
         <Tab label="Overview" value={STUDY_DETAIL_SUBPATH.OVERVIEW} />
         <Tab

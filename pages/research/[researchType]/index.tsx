@@ -1,6 +1,6 @@
 import { GetStaticPaths, GetStaticProps } from "next";
 import { ParsedUrlQuery } from "querystring";
-import { JSX } from "react";
+import { Fragment, JSX } from "react";
 import { Artifact } from "../../../app/views/ResearchView/artifact/artifact";
 import {
   RESEARCH_TYPE,
@@ -8,7 +8,6 @@ import {
 } from "../../../app/views/ResearchView/artifact/types";
 import { Assistant } from "../../../app/views/ResearchView/assistant/assistant";
 import { StyledMain } from "../../../app/views/ResearchView/components/Main/main.styles";
-import { PhoneTabProvider } from "../../../app/views/ResearchView/phone/provider";
 
 interface Params extends ParsedUrlQuery {
   researchType: ResearchType;
@@ -44,10 +43,10 @@ export const getStaticProps: GetStaticProps<Props, Params> = async ({
 
 const Page = ({ researchType }: Props): JSX.Element => {
   return (
-    <PhoneTabProvider>
+    <Fragment>
       <Assistant />
       <Artifact researchType={researchType} />
-    </PhoneTabProvider>
+    </Fragment>
   );
 };
 

@@ -43,11 +43,17 @@ export const StyledGrid = styled(Grid, {
       margin: 16px;
     }
 
-    /* On the Conversation tab the conversation fills the page. */
+    /* On the Conversation tab the conversation fills the page. On the Results
+       tab the results grow with the table, so the page scrolls as one and the
+       tabs, heading and filters scroll away. */
     ${({ activeTab }) =>
-      activeTab === PHONE_TAB.CONVERSATION &&
-      css`
-        display: none;
-      `}
+      activeTab === PHONE_TAB.CONVERSATION
+        ? css`
+            display: none;
+          `
+        : css`
+            contain: none;
+            height: auto;
+          `}
   }
 `;

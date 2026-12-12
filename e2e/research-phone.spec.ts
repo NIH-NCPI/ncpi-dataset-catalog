@@ -17,7 +17,7 @@ const KEYBOARD_VISUAL_HEIGHT = 373;
 const NARROW_PHONE_VIEWPORT = { height: 640, width: 360 };
 const NARROW_FOOTER_MAX_HEIGHT = 56;
 const DESKTOP_VIEWPORT = { height: 720, width: 1280 };
-const STUDY_DETAIL_PATH = "/research/studies/phs000220";
+const STUDY_LINK = `${TABLE_BODY} a[href^="/research/studies/phs"]`;
 
 test.use({ viewport: PHONE_VIEWPORT });
 
@@ -232,6 +232,31 @@ test.describe("Research page on a phone", () => {
     await expectNoSidewaysScroll(page);
   });
 
+  test("scrolls the Results tab as one page, so the table gets the screen", async ({
+    page,
+  }) => {
+    await page.goto("/research/studies");
+    await waitForResults(page, () => submitQuery(page, VARIABLE_QUERY));
+    await getResultsTab(page).click();
+
+    await page.evaluate(
+      (height) => window.scrollBy(0, height),
+      PHONE_VIEWPORT.height
+    );
+    await expect
+      .poll(() => page.evaluate(() => window.scrollY))
+      .toBeGreaterThan(0);
+    await expect(getResultsTab(page)).not.toBeInViewport();
+
+    // The table, not a box below the tabs and filters, fills the screen.
+    const tableHeight = await page.locator(TABLE_BODY).evaluate((body) => {
+      const { bottom, top } = body.getBoundingClientRect();
+      return Math.min(bottom, window.innerHeight) - Math.max(top, 0);
+    });
+    expect(tableHeight).toBeGreaterThan(PHONE_VIEWPORT.height * 0.75);
+    await expectNoSidewaysScroll(page);
+  });
+
   test("keeps the Refine box above an on-screen keyboard", async ({ page }) => {
     // Headless Chromium has no on-screen keyboard: a stub visual viewport
     // shrinks the way a phone's does when its keyboard opens.
@@ -319,6 +344,12 @@ async function loadMuiStylesLast(page: Page): Promise<void> {
 test.describe("Research page on desktop", () => {
   test.use({ viewport: DESKTOP_VIEWPORT });
 
+  test("shows the research assistant beside a study", async ({ page }) => {
+    await page.goto("/research/studies/phs000220");
+    await expect(page.locator("main h1")).toBeVisible();
+    await expect(getRefineBox(page)).toBeVisible();
+  });
+
   test("hides the phone tab bar and the See all button", async ({ page }) => {
     await page.goto("/research/studies");
     await waitForResults(page, () => submitQuery(page, EXAMPLE_QUERY));
@@ -336,19 +367,27 @@ test.describe("Research page on desktop", () => {
 });
 
 test.describe("Study detail page on a phone", () => {
-  test("scrolls sideways to the parts of the view wider than the screen", async ({
+  test("shows the study at full width, and its back arrow reopens the Results tab", async ({
     page,
   }) => {
-    await page.goto(STUDY_DETAIL_PATH);
-    const main = page.locator("main");
-    await expect(main).toBeVisible();
+    await runExampleQuery(page);
+    await getResultsTab(page).click();
+    await page.locator(STUDY_LINK).first().click();
+    await page.waitForURL(/\/research\/studies\/phs/);
 
-    // Check the overflow policy, not scrollLeft: a script can scroll an overflow: hidden element,
-    // and mobile WebKit has no mouse wheel.
-    await expect(main).toHaveCSS("overflow-x", "auto");
-    const isWiderThanScreen = await main.evaluate(
-      (element) => element.scrollWidth > element.clientWidth
-    );
-    expect(isWiderThanScreen).toBe(true);
+    // The first render, before the breakpoint is known, is the desktop layout.
+    await expect(getPanel(page)).toHaveCount(0);
+    const title = page.locator("main h1");
+    await expect(title).toBeInViewport();
+    const box = await getBox(title);
+    expect(box.x + box.width).toBeLessThanOrEqual(PHONE_VIEWPORT.width);
+    await expectNoSidewaysScroll(page);
+
+    await page.locator('main a[href="/research/studies"]').click();
+    await page.waitForURL(/\/research\/studies$/);
+    await expect(getResultsTab(page)).toHaveAttribute("aria-selected", "true");
+    await expect(
+      page.locator(`${TABLE_BODY} .MuiTableRow-root`).first()
+    ).toBeInViewport();
   });
 });

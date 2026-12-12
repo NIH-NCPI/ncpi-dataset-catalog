@@ -123,6 +123,22 @@ describe("Messages", () => {
     ).toBeTruthy();
   });
 
+  it("shows one See all button, after the latest of two answers", () => {
+    const state = buildState("Found 9 studies.", 9);
+    const [question, answer] = state.messages;
+    state.messages = [
+      question,
+      answer,
+      { ...question, createdAt: 3 },
+      { ...answer, createdAt: 4 },
+    ];
+    renderMessages(state, true);
+    const buttons = screen.getAllByRole("button");
+    expect(buttons).toHaveLength(1);
+    const stack = document.querySelector(".MuiStack-root") as Element;
+    expect(stack.lastElementChild?.contains(buttons[0])).toBe(true);
+  });
+
   it("renders no See all button on a wider screen", () => {
     renderMessages(buildState("Found 9 studies.", 9), false);
     expect(screen.queryByRole("button")).toBeNull();

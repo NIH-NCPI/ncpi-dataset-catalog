@@ -4,8 +4,9 @@ import { PhoneTabContext } from "./context";
 import { PhoneTab, PhoneTabProviderProps } from "./types";
 
 /**
- * Holds the Research page's phone tab, shared by the conversation and the results panel.
- * The tab starts on Conversation and changes only when the user picks one.
+ * Holds the Research pages' phone tab, shared by the conversation and the results panel.
+ * The tab starts on Conversation and changes only when the user picks one; the app
+ * remounts the provider, back on Conversation, when it enters the Research pages.
  * @param props - Component props.
  * @param props.children - Children.
  * @returns The phone tab provider.

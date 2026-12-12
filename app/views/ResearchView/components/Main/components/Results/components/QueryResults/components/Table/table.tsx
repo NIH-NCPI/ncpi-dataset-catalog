@@ -18,7 +18,7 @@ import { Props } from "./types";
 /**
  * Renders a data table with toolbar, header, and virtualized body.
  * Rows render horizontally from the sm breakpoint up and as collapsable vertical rows below it.
- * Below sm the toolbar is left out.
+ * Below sm the toolbar is left out, and the page scrolls rather than the table.
  * @param props - Component props.
  * @param props.table - Table instance from TanStack Table.
  * @returns Table component.
@@ -29,6 +29,7 @@ export const Table = <T extends RowData>({ table }: Props<T>): JSX.Element => {
     ? ROW_DIRECTION.VERTICAL
     : ROW_DIRECTION.DEFAULT;
   const { rows, scrollElementRef, virtualizer } = useVirtualization({
+    pageScroll: bpDownSm,
     rowDirection,
     table,
   });
