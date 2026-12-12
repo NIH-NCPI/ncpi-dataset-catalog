@@ -41,6 +41,16 @@ jest.mock("../../../utils/searchApiUrl", () => ({
 
 // --- Helpers ---
 
+// findable-ui's `track` pushes to `window.dataLayer` only when it exists, as it
+// does once Google Tag Manager loads; the tests install an empty one.
+const dataLayerWindow = window as Window & { dataLayer?: unknown[] };
+
+const CHAT_SUBMITTED_ENTRY = { event: "chat_submitted", params: undefined };
+
+const installDataLayer = (): void => {
+  dataLayerWindow.dataLayer = [];
+};
+
 const mockFormEvent = (): FormEvent<HTMLFormElement> =>
   ({
     currentTarget: { reset: jest.fn() } as unknown as HTMLFormElement,
@@ -70,6 +80,10 @@ const okResponse = () => ({
   status: 200,
 });
 
+const removeDataLayer = (): void => {
+  delete dataLayerWindow.dataLayer;
+};
+
 // jsdom does not implement crypto.randomUUID; stub it with incrementing ids so
 // tests can prove the session id is generated once and reused across turns.
 let uuidCounter = 0;
@@ -78,19 +92,19 @@ const originalRandomUUID = Object.getOwnPropertyDescriptor(
   "randomUUID"
 );
 
-const stubRandomUUID = (): void => {
-  Object.defineProperty(crypto, "randomUUID", {
-    configurable: true,
-    value: () => `uuid-${++uuidCounter}`,
-  });
-};
-
 const restoreRandomUUID = (): void => {
   if (originalRandomUUID) {
     Object.defineProperty(crypto, "randomUUID", originalRandomUUID);
   } else {
     delete (crypto as { randomUUID?: unknown }).randomUUID;
   }
+};
+
+const stubRandomUUID = (): void => {
+  Object.defineProperty(crypto, "randomUUID", {
+    configurable: true,
+    value: () => `uuid-${++uuidCounter}`,
+  });
 };
 
 /**
@@ -132,9 +146,13 @@ describe("MultiTurnQueryProvider onSubmit", () => {
     uuidCounter = 0;
     stubRandomUUID();
     global.fetch = jest.fn().mockResolvedValue(okResponse());
+    installDataLayer();
   });
 
-  afterEach(restoreRandomUUID);
+  afterEach(() => {
+    restoreRandomUUID();
+    removeDataLayer();
+  });
 
   it("posts to the agent endpoint with sessionId and no previousQuery", async () => {
     const { result } = renderOnSubmit();
@@ -153,6 +171,30 @@ describe("MultiTurnQueryProvider onSubmit", () => {
     expect(body.query).toBe("diabetes studies");
     expect(body.sessionId).toBe("uuid-1");
     expect(body).not.toHaveProperty("previousQuery");
+  });
+
+  it("pushes one chat_submitted event per query, without the query text", async () => {
+    const { result } = renderOnSubmit();
+
+    await act(async () => {
+      await result.current.onSubmit(
+        mockFormEvent(),
+        { query: "diabetes studies" },
+        defaultOptions
+      );
+    });
+    await act(async () => {
+      await result.current.onSubmit(
+        mockFormEvent(),
+        { query: "only on BDC" },
+        defaultOptions
+      );
+    });
+
+    expect(dataLayerWindow.dataLayer).toStrictEqual([
+      CHAT_SUBMITTED_ENTRY,
+      CHAT_SUBMITTED_ENTRY,
+    ]);
   });
 
   it.each([
@@ -272,6 +314,7 @@ describe("MultiTurnQueryProvider onSubmit", () => {
     });
 
     expect(global.fetch).not.toHaveBeenCalled();
+    expect(dataLayerWindow.dataLayer).toEqual([]);
   });
 
   it("does not submit whitespace-only queries", async () => {
@@ -286,6 +329,7 @@ describe("MultiTurnQueryProvider onSubmit", () => {
     });
 
     expect(global.fetch).not.toHaveBeenCalled();
+    expect(dataLayerWindow.dataLayer).toEqual([]);
   });
 
   it("surfaces an error and does not get stuck when session id generation fails", async () => {
@@ -311,6 +355,7 @@ describe("MultiTurnQueryProvider onSubmit", () => {
     expect(mockDispatch.onSetError).toHaveBeenCalled();
     // Loading was never entered, so the UI cannot be stuck.
     expect(mockDispatch.onSetStatus).not.toHaveBeenCalledWith(true);
+    expect(dataLayerWindow.dataLayer).toEqual([]);
   });
 });
 
@@ -321,9 +366,13 @@ describe("MultiTurnQueryProvider removeFilter", () => {
     uuidCounter = 0;
     stubRandomUUID();
     global.fetch = jest.fn().mockResolvedValue(okResponse());
+    installDataLayer();
   });
 
-  afterEach(restoreRandomUUID);
+  afterEach(() => {
+    restoreRandomUUID();
+    removeDataLayer();
+  });
 
   it("posts to the agent filter endpoint with sessionId and no previousQuery", async () => {
     const { result } = renderBoth();
@@ -348,6 +397,8 @@ describe("MultiTurnQueryProvider removeFilter", () => {
     expect(calledUrl).toBe("https://test-api/search/filter");
     const body = JSON.parse(init.body);
     expect(body).toEqual({ facet: "focus", sessionId: "uuid-1", value: "DM" });
+    // Removing a filter re-runs the search but is not a submitted query.
+    expect(dataLayerWindow.dataLayer).toStrictEqual([CHAT_SUBMITTED_ENTRY]);
   });
 
   it("dispatches the filter response with the refine input placeholder", async () => {
