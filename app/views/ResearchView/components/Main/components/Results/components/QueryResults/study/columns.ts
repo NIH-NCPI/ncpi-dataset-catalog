@@ -24,7 +24,7 @@ const DATA_TYPES: ColumnDef<Study> = {
   ),
   header: "Data Type",
   id: "dataType",
-  meta: { width: { max: "1fr", min: "140px" } },
+  meta: { header: "Data Type", width: { max: "1fr", min: "140px" } },
 };
 
 const DB_GAP_ID: ColumnDef<Study> = {
@@ -38,14 +38,14 @@ const FOCUS: ColumnDef<Study> = {
   accessorKey: "focus",
   header: "Focus / Disease",
   id: "focus",
-  meta: { width: { max: "1fr", min: "140px" } },
+  meta: { header: "Focus / Disease", width: { max: "1fr", min: "140px" } },
 };
 
 const PARTICIPANT_COUNT: ColumnDef<Study> = {
   accessorKey: "participantCount",
   header: "Participants",
   id: "participantCount",
-  meta: { width: { max: "1fr", min: "120px" } },
+  meta: { header: "Participants", width: { max: "1fr", min: "120px" } },
 };
 
 const PLATFORMS: ColumnDef<Study> = {
@@ -62,7 +62,7 @@ const STUDY_DESIGNS: ColumnDef<Study> = {
   ),
   header: "Study Design",
   id: "studyDesign",
-  meta: { width: { max: "1fr", min: "140px" } },
+  meta: { header: "Study Design", width: { max: "1fr", min: "140px" } },
 };
 
 const STUDY_ID = "title";

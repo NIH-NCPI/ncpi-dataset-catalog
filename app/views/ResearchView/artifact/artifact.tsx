@@ -2,6 +2,7 @@ import { Form } from "@databiosphere/findable-ui/lib/views/ResearchView/assistan
 import { useChatState } from "@databiosphere/findable-ui/lib/views/ResearchView/state/hooks/UseChatState/hook";
 import { JSX } from "react";
 import { Tabs } from "../components/Hero/components/Tabs/tabs";
+import { usePhoneTab } from "../phone/hooks/UsePhoneTab/hook";
 import { StyledGrid } from "./artifact.styles";
 import { ArtifactSelector } from "./selector/artifactSelector";
 import { Props } from "./types";
@@ -14,8 +15,9 @@ import { Props } from "./types";
  */
 export const Artifact = ({ researchType }: Props): JSX.Element => {
   const { state } = useChatState();
+  const { activeTab } = usePhoneTab();
   return (
-    <StyledGrid>
+    <StyledGrid activeTab={activeTab}>
       <Tabs researchType={researchType} />
       <Form status={state.status}>
         <ArtifactSelector researchType={researchType} state={state} />

@@ -26,6 +26,15 @@ jest.mock(
   })
 );
 
+// jsdom has no matchMedia; a test sets whether the screen is a phone's.
+const mockBpDownSm = jest.fn(() => false);
+jest.mock("@databiosphere/findable-ui/lib/hooks/useBreakpointHelper", () => ({
+  ...jest.requireActual(
+    "@databiosphere/findable-ui/lib/hooks/useBreakpointHelper"
+  ),
+  useBreakpointHelper: (): boolean => mockBpDownSm(),
+}));
+
 jest.mock("../../../utils/searchApiUrl", () => ({
   getSearchApiUrl: (url: string): string => url || "",
 }));
@@ -133,6 +142,7 @@ function renderBoth() {
 describe("MultiTurnQueryProvider onSubmit", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockBpDownSm.mockReturnValue(false);
     uuidCounter = 0;
     stubRandomUUID();
     global.fetch = jest.fn().mockResolvedValue(okResponse());
@@ -185,6 +195,67 @@ describe("MultiTurnQueryProvider onSubmit", () => {
       CHAT_SUBMITTED_ENTRY,
       CHAT_SUBMITTED_ENTRY,
     ]);
+  });
+
+  it.each([
+    [true, true, false],
+    [true, false, false],
+    [false, true, true],
+    [false, false, true],
+  ])(
+    "on a phone %s, after a chip %s, leaves the prompt focused: %s",
+    async (isPhone, fromChip, focused) => {
+      mockBpDownSm.mockReturnValue(isPhone);
+      const form = document.createElement("form");
+      const prompt = document.createElement("textarea");
+      prompt.name = "ai-prompt";
+      const submitter = document.createElement("button");
+      if (fromChip) submitter.dataset.query = "diabetes studies";
+      form.append(prompt, submitter);
+      document.body.append(form);
+      // findable-ui focuses the prompt when the form resets.
+      form.addEventListener("reset", () => prompt.focus());
+      const { result } = renderOnSubmit();
+
+      await act(async () => {
+        await result.current.onSubmit(
+          {
+            currentTarget: form,
+            nativeEvent: { submitter },
+            preventDefault: jest.fn(),
+          } as unknown as FormEvent<HTMLFormElement>,
+          { query: "diabetes studies" },
+          defaultOptions
+        );
+      });
+
+      expect(document.activeElement === prompt).toBe(focused);
+      form.remove();
+    }
+  );
+
+  it("sends a chip's search on a phone from a form with no prompt input", async () => {
+    // The Results tab's welcome and /example-queries submit chips this way.
+    mockBpDownSm.mockReturnValue(true);
+    const form = document.createElement("form");
+    const chip = document.createElement("button");
+    chip.dataset.query = "diabetes studies";
+    form.append(chip);
+    const { result } = renderOnSubmit();
+
+    await act(async () => {
+      await result.current.onSubmit(
+        {
+          currentTarget: form,
+          nativeEvent: { submitter: chip },
+          preventDefault: jest.fn(),
+        } as unknown as FormEvent<HTMLFormElement>,
+        { query: "diabetes studies" },
+        defaultOptions
+      );
+    });
+
+    expect(global.fetch).toHaveBeenCalledTimes(1);
   });
 
   it("reuses the same sessionId across turns", async () => {
@@ -291,6 +362,7 @@ describe("MultiTurnQueryProvider onSubmit", () => {
 describe("MultiTurnQueryProvider removeFilter", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockBpDownSm.mockReturnValue(false);
     uuidCounter = 0;
     stubRandomUUID();
     global.fetch = jest.fn().mockResolvedValue(okResponse());

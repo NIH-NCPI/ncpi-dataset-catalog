@@ -16,12 +16,12 @@ import {
 import { sliceStudyBySubpath } from "../../../app/utils/studyDetailSlice";
 import { getStudyPageMeta } from "../../../app/utils/studyTitles";
 import { RESEARCH_TYPE } from "../../../app/views/ResearchView/artifact/types";
-import { StyledMain } from "../../../app/views/ResearchView/components/Main/main.styles";
 import {
   isStudyDetailSubpath,
   STUDY_DETAIL_SUBPATH,
 } from "../../../app/views/StudyDetailView/constants";
 import { StudyDetailView } from "../../../app/views/StudyDetailView/studyDetailView";
+import { StyledMain } from "../../../app/views/StudyDetailView/studyDetailView.styles";
 import type { Props as StudyDetailViewProps } from "../../../app/views/StudyDetailView/types";
 
 const STUDIES_ROUTE = "studies";

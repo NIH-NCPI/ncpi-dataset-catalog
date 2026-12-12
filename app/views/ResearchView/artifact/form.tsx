@@ -1,6 +1,11 @@
 import { track } from "@databiosphere/findable-ui/lib/common/analytics/analytics";
 import { EVENT_NAME } from "@databiosphere/findable-ui/lib/common/analytics/entities";
+import {
+  BREAKPOINT_FN_NAME,
+  useBreakpointHelper,
+} from "@databiosphere/findable-ui/lib/hooks/useBreakpointHelper";
 import { useConfig } from "@databiosphere/findable-ui/lib/hooks/useConfig";
+import { FIELD_NAME } from "@databiosphere/findable-ui/lib/views/ResearchView/assistant/components/Form/constants";
 import { useChatDispatch } from "@databiosphere/findable-ui/lib/views/ResearchView/state/hooks/UseChatDispatch/hook";
 import { QueryContext } from "@databiosphere/findable-ui/lib/views/ResearchView/state/query/context";
 import { MessageResponse } from "@databiosphere/findable-ui/lib/views/ResearchView/state/types";
@@ -126,6 +131,7 @@ export function MultiTurnQueryProvider({
   const { config } = useConfig();
   const submitUrl = getSearchApiUrl(config.ai?.url);
   const dispatch = useChatDispatch();
+  const bpDownSm = useBreakpointHelper(BREAKPOINT_FN_NAME.DOWN, "sm");
   // Conversation id created lazily on first submission so the backend can key
   // multi-turn state. This provider is mounted app-wide (in _app), so one id per
   // app session is sufficient; the agent handles new-topic resets server-side.
@@ -186,6 +192,14 @@ export function MultiTurnQueryProvider({
       dispatch.onSetQuery(query);
       dispatch.onSetStatus(true);
       form.reset();
+      // findable-ui focuses the input when its form resets. On a phone that would
+      // keep the keyboard open over the answer, after a chip tap or a typed
+      // question. Some chip forms, such as the Results tab's welcome and
+      // /example-queries, have no input.
+      if (bpDownSm) {
+        const prompt = form.elements.namedItem(FIELD_NAME.AI_PROMPT);
+        if (prompt instanceof HTMLElement) prompt.blur();
+      }
       options.onMutate?.(form, query);
 
       const data = await postSearch(submitUrl, body, abortRef, dispatch);
@@ -196,7 +210,7 @@ export function MultiTurnQueryProvider({
       }
       options.onSettled?.(form);
     },
-    [dispatch, submitUrl]
+    [bpDownSm, dispatch, submitUrl]
   );
 
   const queryContextValue = useMemo(() => ({ onSubmit }), [onSubmit]);
