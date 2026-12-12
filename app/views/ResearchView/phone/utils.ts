@@ -1,3 +1,5 @@
+import { FormEvent } from "react";
+
 /**
  * Returns whether a page route is one of the Research pages, which share the phone tab.
  * @param pathname - Next.js route pattern, e.g. `/research/[researchType]`.
@@ -16,4 +18,15 @@ export function isResearchRoute(pathname: string): boolean {
  */
 export function getPhoneTabKey(pathname: string): string {
   return isResearchRoute(pathname) ? "research" : "site";
+}
+
+/**
+ * Returns whether a form was submitted by a suggestion chip, whose `data-query`
+ * holds the query, rather than by the send button or the Enter key.
+ * @param event - Form submit event.
+ * @returns True when a chip submitted the form.
+ */
+export function isChipSubmit(event: FormEvent<HTMLFormElement>): boolean {
+  const { submitter } = event.nativeEvent as SubmitEvent;
+  return submitter instanceof HTMLElement && "query" in submitter.dataset;
 }

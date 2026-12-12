@@ -26,6 +26,15 @@ jest.mock(
   })
 );
 
+// jsdom has no matchMedia; a test sets whether the screen is a phone's.
+const mockBpDownSm = jest.fn(() => false);
+jest.mock("@databiosphere/findable-ui/lib/hooks/useBreakpointHelper", () => ({
+  ...jest.requireActual(
+    "@databiosphere/findable-ui/lib/hooks/useBreakpointHelper"
+  ),
+  useBreakpointHelper: (): boolean => mockBpDownSm(),
+}));
+
 jest.mock("../../../utils/searchApiUrl", () => ({
   getSearchApiUrl: (url: string): string => url || "",
 }));
@@ -144,6 +153,43 @@ describe("MultiTurnQueryProvider onSubmit", () => {
     expect(body.sessionId).toBe("uuid-1");
     expect(body).not.toHaveProperty("previousQuery");
   });
+
+  it.each([
+    [true, true, false],
+    [true, false, true],
+    [false, true, true],
+  ])(
+    "on a phone %s, after a chip %s, leaves the prompt focused: %s",
+    async (isPhone, fromChip, focused) => {
+      mockBpDownSm.mockReturnValue(isPhone);
+      const form = document.createElement("form");
+      const prompt = document.createElement("textarea");
+      prompt.name = "ai-prompt";
+      const submitter = document.createElement("button");
+      if (fromChip) submitter.dataset.query = "diabetes studies";
+      form.append(prompt, submitter);
+      document.body.append(form);
+      // findable-ui focuses the prompt when the form resets.
+      form.addEventListener("reset", () => prompt.focus());
+      const { result } = renderOnSubmit();
+
+      await act(async () => {
+        await result.current.onSubmit(
+          {
+            currentTarget: form,
+            nativeEvent: { submitter },
+            preventDefault: jest.fn(),
+          } as unknown as FormEvent<HTMLFormElement>,
+          { query: "diabetes studies" },
+          defaultOptions
+        );
+      });
+
+      expect(document.activeElement === prompt).toBe(focused);
+      form.remove();
+      mockBpDownSm.mockReturnValue(false);
+    }
+  );
 
   it("reuses the same sessionId across turns", async () => {
     const { result } = renderOnSubmit();

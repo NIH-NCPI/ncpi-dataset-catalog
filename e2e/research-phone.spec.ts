@@ -198,6 +198,14 @@ test.describe("Research page on a phone", () => {
     ).toBe(true);
   });
 
+  test("leaves the Refine box unfocused after a chip, so no keyboard covers the answer", async ({
+    page,
+  }) => {
+    await runExampleQuery(page);
+    await expect(getRefineBox(page)).toBeVisible();
+    await expect(getRefineBox(page)).not.toBeFocused();
+  });
+
   test("opens the Results tab from the See all button", async ({ page }) => {
     await runExampleQuery(page);
 
@@ -368,6 +376,11 @@ async function loadMuiStylesLast(page: Page): Promise<void> {
 
 test.describe("Research page on desktop", () => {
   test.use({ viewport: DESKTOP_VIEWPORT });
+
+  test("focuses the Refine box on load", async ({ page }) => {
+    await page.goto("/research/studies");
+    await expect(getRefineBox(page)).toBeFocused();
+  });
 
   test("shows the research assistant beside a study", async ({ page }) => {
     await page.goto("/research/studies/phs000220");

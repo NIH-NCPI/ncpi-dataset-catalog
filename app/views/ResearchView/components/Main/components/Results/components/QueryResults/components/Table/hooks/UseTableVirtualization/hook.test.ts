@@ -43,6 +43,7 @@ describe("useTableVirtualization", () => {
 
   it("virtualizes against the table's own box without page scroll", () => {
     const { virtualizer } = renderVirtualization(false);
-    expect(virtualizer.options.getScrollElement()).not.toBe(window);
+    // renderHook mounts no table container, so the box has no element yet.
+    expect(virtualizer.options.getScrollElement()).toBeNull();
   });
 });

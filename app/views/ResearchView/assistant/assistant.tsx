@@ -5,6 +5,7 @@ import { Input } from "@databiosphere/findable-ui/lib/views/ResearchView/assista
 import { getPlaceholder } from "@databiosphere/findable-ui/lib/views/ResearchView/assistant/components/Input/utils";
 import { ToggleButtonGroup } from "@databiosphere/findable-ui/lib/views/ResearchView/assistant/components/ToggleButtonGroup/toggleButtonGroup";
 import { useChatState } from "@databiosphere/findable-ui/lib/views/ResearchView/state/hooks/UseChatState/hook";
+import { Theme, useMediaQuery } from "@mui/material";
 import { JSX, useState } from "react";
 import { PhoneTabs } from "../components/PhoneTabs/phoneTabs";
 import { usePhoneTab } from "../phone/hooks/UsePhoneTab/hook";
@@ -14,13 +15,20 @@ import { Messages } from "./components/Messages/messages";
 
 /**
  * Renders the research assistant drawer, as findable-ui's `Assistant` does,
- * with phone tabs, a "See all" button and room for the on-screen keyboard.
+ * with phone tabs, a "See all" button and room for the on-screen keyboard. On a
+ * phone the Refine box doesn't take focus on load.
  * @returns The assistant drawer.
  */
 export const Assistant = (): JSX.Element => {
   const { state } = useChatState();
   const { activeTab } = usePhoneTab();
   const [focused, setFocused] = useState(false);
+  // findable-ui focuses the Refine box on mount; on a phone that opens the
+  // keyboard over the page. Read without SSR so the first render already knows.
+  const isPhone = useMediaQuery(
+    (theme: Theme) => theme.breakpoints.down("sm"),
+    { noSsr: true }
+  );
   return (
     <StyledDrawer
       activeTab={activeTab}
@@ -34,6 +42,7 @@ export const Assistant = (): JSX.Element => {
       <Form status={state.status}>
         <Messages state={state} />
         <Input
+          autoFocus={!isPhone}
           disabled={state.status.loading}
           onBlur={(): void => setFocused(false)}
           onFocus={(): void => setFocused(true)}
