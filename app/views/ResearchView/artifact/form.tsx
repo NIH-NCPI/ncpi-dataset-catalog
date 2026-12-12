@@ -1,3 +1,5 @@
+import { track } from "@databiosphere/findable-ui/lib/common/analytics/analytics";
+import { EVENT_NAME } from "@databiosphere/findable-ui/lib/common/analytics/entities";
 import { useConfig } from "@databiosphere/findable-ui/lib/hooks/useConfig";
 import { useChatDispatch } from "@databiosphere/findable-ui/lib/views/ResearchView/state/hooks/UseChatDispatch/hook";
 import { QueryContext } from "@databiosphere/findable-ui/lib/views/ResearchView/state/query/context";
@@ -178,6 +180,8 @@ export function MultiTurnQueryProvider({
         return;
       }
       body.sessionId = sessionIdRef.current;
+
+      track(EVENT_NAME.CHAT_SUBMITTED);
 
       dispatch.onSetQuery(query);
       dispatch.onSetStatus(true);
