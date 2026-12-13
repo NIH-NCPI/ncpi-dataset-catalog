@@ -10,10 +10,6 @@ import type { Variable } from "../../types/variable";
 import { useTable } from "./hooks/UseTable/hook";
 import { getOptions } from "./utils";
 
-// The app component barrel pulls in ESM-only markdown dependencies Jest can't
-// parse; getOptions never renders a cell, so no component is needed.
-jest.mock("../../../../../../../../components", () => ({}));
-
 const STUDY: Study = {
   consentCodes: ["GRU"],
   dataTypes: ["WGS"],

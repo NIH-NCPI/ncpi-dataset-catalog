@@ -17,7 +17,7 @@ import { getOptions } from "./utils";
 export const QueryResults = ({ message }: Props): JSX.Element => {
   const { table } = useTable(getOptions(message) as TableOptions<RowData>);
   return (
-    <StyledStack gap={4} useFlexGap>
+    <StyledStack spacing={4} useFlexGap>
       <StyledTitle variant={TYPOGRAPHY_PROPS.VARIANT.HEADING_SMALL}>
         {message.response.totalStudies > 0 ? "Studies" : "Variables"}
       </StyledTitle>

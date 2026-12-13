@@ -1,11 +1,11 @@
 import { VIEW_KIND } from "@databiosphere/findable-ui/lib/common/categories/views/types";
 import { DataDictionaryConfig } from "@databiosphere/findable-ui/lib/common/entities";
 import { FILTER_SORT } from "@databiosphere/findable-ui/lib/common/filters/sort/config/types";
+import { Logo } from "@databiosphere/findable-ui/lib/components/Layout/components/Header/components/Content/components/Logo/logo";
 import { SiteConfig } from "@databiosphere/findable-ui/lib/config/entities";
 import { buildDataDictionary } from "app/viewModelBuilders/dataDictionaryMapper/dataDictionaryMapper";
 import { TABLE_OPTIONS } from "app/viewModelBuilders/dataDictionaryMapper/tableOptions";
 import { ROUTES } from "routes/constants";
-import * as C from "../../../app/components/index";
 import { GIT_HUB_REPO_URL } from "../../common/constants";
 import {
   NCPI_CATALOG_CATEGORY_KEY,
@@ -137,7 +137,7 @@ const config: SiteConfig = {
     },
     header: {
       authenticationEnabled: false,
-      logo: C.Logo({
+      logo: Logo({
         alt: APP_TITLE,
         height: 36,
         link: "/",

@@ -22,7 +22,7 @@ export const Variables = ({
 }: Props): JSX.Element => {
   if (!variableSummary || variableSummary.categories.length === 0) {
     return (
-      <StyledStack gap={4} useFlexGap>
+      <StyledStack spacing={4} useFlexGap>
         <FluidPaper elevation={0}>
           <Typography variant={TYPOGRAPHY_PROPS.VARIANT.BODY_400_2_LINES}>
             No variable data available.
@@ -35,7 +35,7 @@ export const Variables = ({
   const { categories } = variableSummary;
 
   return (
-    <StyledStack gap={4} useFlexGap>
+    <StyledStack spacing={4} useFlexGap>
       {categories.map((category) => (
         <FluidPaper key={category.categoryId} elevation={0}>
           <Typography

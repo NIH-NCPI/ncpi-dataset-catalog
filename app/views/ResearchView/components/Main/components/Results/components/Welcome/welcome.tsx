@@ -13,8 +13,8 @@ import { StyledStack } from "./welcome.styles";
  */
 export const Welcome = ({ message }: Props): JSX.Element => {
   return (
-    <StyledStack gap={6} useFlexGap>
-      <Stack gap={2} useFlexGap>
+    <StyledStack spacing={6} useFlexGap>
+      <Stack spacing={2} useFlexGap>
         <Typography
           component="h1"
           variant={TYPOGRAPHY_PROPS.VARIANT.HEADING_SMALL}

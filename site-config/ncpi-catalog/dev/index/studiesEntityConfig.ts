@@ -1,3 +1,6 @@
+import { BasicCell } from "@databiosphere/findable-ui/lib/components/Table/components/TableCell/components/BasicCell/basicCell";
+import { IdentityCell } from "@databiosphere/findable-ui/lib/components/Table/components/TableCell/components/IdentityCell/identityCell";
+import { NTagCell } from "@databiosphere/findable-ui/lib/components/Table/components/TableCell/components/NTagCell/nTagCell";
 import {
   ComponentConfig,
   EntityConfig,
@@ -11,8 +14,8 @@ import {
   getTitle,
   NCPIStudyInputMapper,
 } from "../../../../app/apis/catalog/ncpi-catalog/common/utils";
-import * as C from "../../../../app/components";
 import { ALWAYS_HIDDEN_COLUMN } from "../../../../app/components/common/Table/columns/constants";
+import { ConsentCodesCell } from "../../../../app/components/Index/components/ConsentCodesCell/consentCodesCell";
 import * as V from "../../../../app/viewModelBuilders/catalog/ncpi-catalog/common/viewModelBuilders";
 import {
   NCPI_CATALOG_CATEGORY_KEY,
@@ -68,9 +71,9 @@ export const studiesEntityConfig: EntityConfig<NCPICatalogStudy> = {
       {
         columnPinned: true,
         componentConfig: {
-          component: C.IdentityCell,
+          component: IdentityCell,
           viewBuilder: V.buildStudyIdentity,
-        } as ComponentConfig<typeof C.IdentityCell>,
+        } as ComponentConfig<typeof IdentityCell>,
         header: NCPI_CATALOG_CATEGORY_LABEL.TITLE,
         id: NCPI_CATALOG_CATEGORY_KEY.TITLE,
         width: { max: "1.5fr", min: "340px" },
@@ -81,9 +84,9 @@ export const studiesEntityConfig: EntityConfig<NCPICatalogStudy> = {
       // cell components never render; ColumnConfig requires one.
       {
         componentConfig: {
-          component: C.BasicCell,
+          component: BasicCell,
           viewBuilder: V.buildDbGapId,
-        } as ComponentConfig<typeof C.BasicCell>,
+        } as ComponentConfig<typeof BasicCell>,
         ...ALWAYS_HIDDEN_COLUMN,
         header: NCPI_CATALOG_CATEGORY_LABEL.DB_GAP_ID,
         id: NCPI_CATALOG_CATEGORY_KEY.DB_GAP_ID,
@@ -91,9 +94,9 @@ export const studiesEntityConfig: EntityConfig<NCPICatalogStudy> = {
       },
       {
         componentConfig: {
-          component: C.NTagCell,
+          component: NTagCell,
           viewBuilder: V.buildPlatforms,
-        } as ComponentConfig<typeof C.NTagCell>,
+        } as ComponentConfig<typeof NTagCell>,
         ...ALWAYS_HIDDEN_COLUMN,
         header: NCPI_CATALOG_CATEGORY_LABEL.PLATFORM,
         id: NCPI_CATALOG_CATEGORY_KEY.PLATFORM,
@@ -101,9 +104,9 @@ export const studiesEntityConfig: EntityConfig<NCPICatalogStudy> = {
       },
       {
         componentConfig: {
-          component: C.ConsentCodesCell,
+          component: ConsentCodesCell,
           viewBuilder: V.buildConsentCodes,
-        } as ComponentConfig<typeof C.ConsentCodesCell>,
+        } as ComponentConfig<typeof ConsentCodesCell>,
         ...ALWAYS_HIDDEN_COLUMN,
         header: NCPI_CATALOG_CATEGORY_LABEL.CONSENT_CODE,
         id: NCPI_CATALOG_CATEGORY_KEY.CONSENT_CODE,
@@ -111,36 +114,36 @@ export const studiesEntityConfig: EntityConfig<NCPICatalogStudy> = {
       },
       {
         componentConfig: {
-          component: C.BasicCell,
+          component: BasicCell,
           viewBuilder: V.buildFocus,
-        } as ComponentConfig<typeof C.BasicCell>,
+        } as ComponentConfig<typeof BasicCell>,
         header: NCPI_CATALOG_CATEGORY_LABEL.FOCUS,
         id: NCPI_CATALOG_CATEGORY_KEY.FOCUS,
         width: { max: "1.6fr", min: "160px" },
       },
       {
         componentConfig: {
-          component: C.NTagCell,
+          component: NTagCell,
           viewBuilder: V.buildDataTypes,
-        } as ComponentConfig<typeof C.NTagCell>,
+        } as ComponentConfig<typeof NTagCell>,
         header: NCPI_CATALOG_CATEGORY_LABEL.DATA_TYPE,
         id: NCPI_CATALOG_CATEGORY_KEY.DATA_TYPE,
         width: { max: "1.6fr", min: "160px" },
       },
       {
         componentConfig: {
-          component: C.NTagCell,
+          component: NTagCell,
           viewBuilder: V.buildStudyDesigns,
-        } as ComponentConfig<typeof C.NTagCell>,
+        } as ComponentConfig<typeof NTagCell>,
         header: NCPI_CATALOG_CATEGORY_LABEL.STUDY_DESIGN,
         id: NCPI_CATALOG_CATEGORY_KEY.STUDY_DESIGN,
         width: { max: "1.6fr", min: "160px" },
       },
       {
         componentConfig: {
-          component: C.BasicCell,
+          component: BasicCell,
           viewBuilder: V.buildParticipantCount,
-        } as ComponentConfig<typeof C.BasicCell>,
+        } as ComponentConfig<typeof BasicCell>,
         filterFn: "inNumberRange",
         header: NCPI_CATALOG_CATEGORY_LABEL.PARTICIPANT_COUNT,
         id: NCPI_CATALOG_CATEGORY_KEY.PARTICIPANT_COUNT,

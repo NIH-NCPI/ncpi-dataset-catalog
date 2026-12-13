@@ -1,6 +1,6 @@
+import { NTagCell } from "@databiosphere/findable-ui/lib/components/Table/components/TableCell/components/NTagCell/nTagCell";
 import { CellContext, RowData } from "@tanstack/react-table";
 import { ComponentProps, JSX } from "react";
-import * as C from "../../../../index";
 import { METADATA_KEY } from "./../../../../Index/common/entities";
 import { getPluralizedMetadataLabel } from "./../../../../Index/common/indexTransformer";
 
@@ -13,8 +13,8 @@ import { getPluralizedMetadataLabel } from "./../../../../Index/common/indexTran
 export const buildNTagProps = <T extends RowData>(
   metadataKey: METADATA_KEY,
   entityKey: keyof T
-): ((entity: T) => ComponentProps<typeof C.NTagCell>) => {
-  return (entity): ComponentProps<typeof C.NTagCell> => {
+): ((entity: T) => ComponentProps<typeof NTagCell>) => {
+  return (entity): ComponentProps<typeof NTagCell> => {
     return {
       label: getPluralizedMetadataLabel(metadataKey),
       values: entity[entityKey] as unknown as string[],
@@ -28,9 +28,9 @@ export const buildNTagProps = <T extends RowData>(
  * @returns NTagCell component.
  */
 export function renderNTagCell<T extends RowData>(
-  propGetter: (data: T) => ComponentProps<typeof C.NTagCell>
+  propGetter: (data: T) => ComponentProps<typeof NTagCell>
 ): (ctx: CellContext<T, unknown>) => JSX.Element {
   return ({ row }) => {
-    return C.NTagCell(propGetter(row.original));
+    return NTagCell(propGetter(row.original));
   };
 }
