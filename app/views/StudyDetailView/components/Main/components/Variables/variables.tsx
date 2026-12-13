@@ -3,6 +3,7 @@ import { Variables as VariablesComponent } from "../../../../../../components/De
 import { buildVariables } from "../../../../../../viewModelBuilders/catalog/ncpi-catalog/common/viewModelBuilders";
 import { STUDY_DETAIL_SUBPATH } from "../../../../constants";
 import { Props } from "./types";
+import { StyledVariables } from "./variables.styles";
 
 /**
  * Renders the variables section of the study detail view.
@@ -13,5 +14,9 @@ import { Props } from "./types";
  */
 export const Variables = ({ study, subpath }: Props): JSX.Element | null => {
   if (subpath !== STUDY_DETAIL_SUBPATH.VARIABLES) return null;
-  return <VariablesComponent {...buildVariables(study)} />;
+  return (
+    <StyledVariables>
+      <VariablesComponent {...buildVariables(study)} />
+    </StyledVariables>
+  );
 };

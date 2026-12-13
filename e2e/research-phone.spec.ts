@@ -456,4 +456,15 @@ test.describe("Study detail page on a phone", () => {
       page.locator(`${TABLE_BODY} .MuiTableRow-root`).first()
     ).toBeInViewport();
   });
+
+  test("runs the Variables tab's papers edge to edge, as they drop their side borders", async ({
+    page,
+  }) => {
+    await page.goto("/research/studies/phs001293/variables");
+    const paper = page.locator("main .MuiPaper-root").first();
+    await expect(paper).toBeVisible();
+    const box = await getBox(paper);
+    expect([box.x, box.width]).toEqual([0, PHONE_VIEWPORT.width]);
+    await expectNoSidewaysScroll(page);
+  });
 });
