@@ -416,6 +416,22 @@ test.describe("Research page on desktop", () => {
     await expect(getRefineBox(page)).toBeVisible();
   });
 
+  test("shows a study's Variables tab across both columns", async ({
+    page,
+  }) => {
+    await page.goto("/research/studies/phs001293/variables");
+    // The study's tabs span both columns; the research panel is a paper too.
+    const tabs = page.locator("main .MuiTabs-root", {
+      has: page.getByRole("tab", { name: /^Variables/ }),
+    });
+    const paper = page
+      .locator("main .MuiPaper-root", { hasText: "Variable:" })
+      .first();
+    await expect(paper).toBeVisible();
+    const [tabsBox, paperBox] = [await getBox(tabs), await getBox(paper)];
+    expect(paperBox.width).toBeCloseTo(tabsBox.width, 0);
+  });
+
   test("hides the phone tab bar and the See all button", async ({ page }) => {
     await page.goto("/research/studies");
     await waitForResults(page, () => submitQuery(page, EXAMPLE_QUERY));
