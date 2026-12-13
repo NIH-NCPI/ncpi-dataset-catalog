@@ -6,7 +6,7 @@ Built with Next.js, TypeScript, React, and Material-UI. Uses static site generat
 
 ## Prerequisites
 
-- Node.js (version pinned in `.nvmrc`, which `nvm use` picks up automatically; mirrored in `engines` in package.json)
+- Node.js (version pinned in `.nvmrc`, which `nvm use` picks up automatically; `engines` in package.json allows it, and `engine-strict` in `.npmrc` makes `npm install` and `npm ci` refuse other versions)
 - npm
 
 ## Getting Started

@@ -15,7 +15,7 @@ BUILD_DIR="$BUILD_ROOT/repo"
 trap 'git worktree remove --force "$BUILD_DIR" >/dev/null 2>&1 || true; rm -rf "$BUILD_ROOT"; git worktree prune >/dev/null 2>&1 || true' EXIT
 git worktree add --detach "$BUILD_DIR" HEAD
 
-# Node pin comes from .nvmrc; package.json engines and CI mirror it (#403).
+# Node pin comes from .nvmrc, which CI also reads.
 # `n exec` scopes the pinned Node to the build subprocess without switching
 # the machine's global Node version.
 NODE_VERSION="$(tr -d '[:space:]' < .nvmrc)"
