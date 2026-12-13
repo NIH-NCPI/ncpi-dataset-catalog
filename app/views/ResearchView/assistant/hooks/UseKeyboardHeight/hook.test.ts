@@ -75,6 +75,14 @@ describe("useKeyboardHeight", () => {
     expect(window.scrollTo).toHaveBeenCalledTimes(2);
   });
 
+  it("doesn't scroll when the page is already at the top", () => {
+    const viewport = stubVisualViewport();
+    renderHook(() => useKeyboardHeight(true));
+    resize(viewport, 344);
+    viewport.dispatchEvent(new Event("scroll"));
+    expect(window.scrollTo).not.toHaveBeenCalled();
+  });
+
   it("leaves the scroll alone while the keyboard is closed", () => {
     const viewport = stubVisualViewport();
     renderHook(() => useKeyboardHeight(true));
