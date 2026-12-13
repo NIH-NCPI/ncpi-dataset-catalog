@@ -94,4 +94,4 @@ Workflow: `make embeddings` → `make db-reload` → `make build` (Docker).
 
 ## Node Version
 
-Requires Node.js 22.13.0
+Requires the Node.js version in `.nvmrc`.
