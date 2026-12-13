@@ -1,3 +1,6 @@
+import { Link } from "@databiosphere/findable-ui/lib/components/Links/components/Link/link";
+import { BasicCell } from "@databiosphere/findable-ui/lib/components/Table/components/TableCell/components/BasicCell/basicCell";
+import { NTagCell } from "@databiosphere/findable-ui/lib/components/Table/components/TableCell/components/NTagCell/nTagCell";
 import {
   ComponentConfig,
   EntityConfig,
@@ -10,7 +13,7 @@ import {
   getPlatformId,
   NCPIPlatformInputMapper,
 } from "../../../../app/apis/catalog/ncpi-catalog/common/utils";
-import * as C from "../../../../app/components";
+import { ConsentCodesCell } from "../../../../app/components/Index/components/ConsentCodesCell/consentCodesCell";
 import * as V from "../../../../app/viewModelBuilders/catalog/ncpi-catalog/common/viewModelBuilders";
 import {
   NCPI_CATALOG_CATEGORY_KEY,
@@ -35,9 +38,9 @@ export const platformsEntityConfig: EntityConfig<NCPICatalogPlatform> = {
     columns: [
       {
         componentConfig: {
-          component: C.BasicCell,
+          component: BasicCell,
           viewBuilder: V.buildPlatform,
-        } as ComponentConfig<typeof C.BasicCell>,
+        } as ComponentConfig<typeof BasicCell>,
         header: NCPI_CATALOG_CATEGORY_LABEL.PLATFORM,
         id: NCPI_CATALOG_CATEGORY_KEY.PLATFORM,
         meta: { columnPinned: true },
@@ -45,9 +48,9 @@ export const platformsEntityConfig: EntityConfig<NCPICatalogPlatform> = {
       },
       {
         componentConfig: {
-          component: C.Link,
+          component: Link,
           viewBuilder: V.buildToStudies,
-        } as ComponentConfig<typeof C.Link>,
+        } as ComponentConfig<typeof Link>,
         enableSorting: false,
         header: "Studies",
         id: NCPI_CATALOG_CATEGORY_KEY.TITLE,
@@ -55,9 +58,9 @@ export const platformsEntityConfig: EntityConfig<NCPICatalogPlatform> = {
       },
       {
         componentConfig: {
-          component: C.NTagCell,
+          component: NTagCell,
           viewBuilder: V.buildDbGapIds,
-        } as ComponentConfig<typeof C.NTagCell>,
+        } as ComponentConfig<typeof NTagCell>,
         enableHiding: false,
         header: NCPI_CATALOG_CATEGORY_LABEL.DB_GAP_ID,
         id: NCPI_CATALOG_CATEGORY_KEY.DB_GAP_ID,
@@ -65,45 +68,45 @@ export const platformsEntityConfig: EntityConfig<NCPICatalogPlatform> = {
       },
       {
         componentConfig: {
-          component: C.NTagCell,
+          component: NTagCell,
           viewBuilder: V.buildFocusDiseases,
-        } as ComponentConfig<typeof C.NTagCell>,
+        } as ComponentConfig<typeof NTagCell>,
         header: NCPI_CATALOG_CATEGORY_LABEL.FOCUS,
         id: NCPI_CATALOG_CATEGORY_KEY.FOCUS,
         width: { max: "1.6fr", min: "160px" },
       },
       {
         componentConfig: {
-          component: C.NTagCell,
+          component: NTagCell,
           viewBuilder: V.buildDataTypes,
-        } as ComponentConfig<typeof C.NTagCell>,
+        } as ComponentConfig<typeof NTagCell>,
         header: NCPI_CATALOG_CATEGORY_LABEL.DATA_TYPE,
         id: NCPI_CATALOG_CATEGORY_KEY.DATA_TYPE,
         width: { max: "1.6fr", min: "160px" },
       },
       {
         componentConfig: {
-          component: C.NTagCell,
+          component: NTagCell,
           viewBuilder: V.buildStudyDesigns,
-        } as ComponentConfig<typeof C.NTagCell>,
+        } as ComponentConfig<typeof NTagCell>,
         header: NCPI_CATALOG_CATEGORY_LABEL.STUDY_DESIGN,
         id: NCPI_CATALOG_CATEGORY_KEY.STUDY_DESIGN,
         width: { max: "1.6fr", min: "160px" },
       },
       {
         componentConfig: {
-          component: C.ConsentCodesCell,
+          component: ConsentCodesCell,
           viewBuilder: V.buildConsentCodes,
-        } as ComponentConfig<typeof C.ConsentCodesCell>,
+        } as ComponentConfig<typeof ConsentCodesCell>,
         header: NCPI_CATALOG_CATEGORY_LABEL.CONSENT_CODE,
         id: NCPI_CATALOG_CATEGORY_KEY.CONSENT_CODE,
         width: { max: "1.6fr", min: "160px" },
       },
       {
         componentConfig: {
-          component: C.BasicCell,
+          component: BasicCell,
           viewBuilder: V.buildParticipantCount,
-        } as ComponentConfig<typeof C.BasicCell>,
+        } as ComponentConfig<typeof BasicCell>,
         filterFn: "inNumberRange",
         header: NCPI_CATALOG_CATEGORY_LABEL.PARTICIPANT_COUNT,
         id: NCPI_CATALOG_CATEGORY_KEY.PARTICIPANT_COUNT,

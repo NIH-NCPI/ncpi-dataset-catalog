@@ -1,7 +1,16 @@
 import { stringifyValues } from "@databiosphere/findable-ui/lib/common/utils";
 import { Breadcrumb } from "@databiosphere/findable-ui/lib/components/common/Breadcrumbs/breadcrumbs";
-import { Key, KeyValuePairsProps, Value } from "@databiosphere/findable-ui/lib/components/common/KeyValuePairs/keyValuePairs";
+import { KeyElType } from "@databiosphere/findable-ui/lib/components/common/KeyValuePairs/components/KeyElType/keyElType";
+import { ValueElType } from "@databiosphere/findable-ui/lib/components/common/KeyValuePairs/components/ValueElType/valueElType";
+import { Key, KeyValuePairs, KeyValuePairsProps, Value } from "@databiosphere/findable-ui/lib/components/common/KeyValuePairs/keyValuePairs";
+import { BackPageHero } from "@databiosphere/findable-ui/lib/components/Layout/components/BackPage/components/BackPageHero/backPageHero";
 import { ANCHOR_TARGET } from "@databiosphere/findable-ui/lib/components/Links/common/entities";
+import { Link } from "@databiosphere/findable-ui/lib/components/Links/components/Link/link";
+import { Links } from "@databiosphere/findable-ui/lib/components/Links/links";
+import { MarkdownRenderer } from "@databiosphere/findable-ui/lib/components/MarkdownRenderer/markdownRenderer";
+import { BasicCell } from "@databiosphere/findable-ui/lib/components/Table/components/TableCell/components/BasicCell/basicCell";
+import { IdentityCell } from "@databiosphere/findable-ui/lib/components/Table/components/TableCell/components/IdentityCell/identityCell";
+import { NTagCell } from "@databiosphere/findable-ui/lib/components/Table/components/TableCell/components/NTagCell/nTagCell";
 import { ViewContext } from "@databiosphere/findable-ui/lib/config/entities";
 import React, { ReactElement } from "react";
 import {
@@ -10,14 +19,18 @@ import {
   NCPICatalogStudy,
   PLATFORM,
 } from "../../../../apis/catalog/ncpi-catalog/common/entities";
-import * as C from "../../../../components";
-import { buildStudyIdentityChips } from "./studyIdentity/utils";
+import { ConsentCodeList } from "../../../../components/Detail/components/ConsentCodeList/consentCodeList";
+import { KeyValues } from "../../../../components/Detail/components/KeyValues/keyValues";
+import { Publications } from "../../../../components/Detail/components/Publications/publications";
+import { Tabs } from "../../../../components/Detail/components/Tabs/tabs";
+import { Variables } from "../../../../components/Detail/components/Variables/variables";
 import { METADATA_KEY } from "../../../../components/Index/common/entities";
 import { getPluralizedMetadataLabel } from "../../../../components/Index/common/indexTransformer";
-import { getPlatformUrl } from "../../../../utils/platformUrls";
-import { RequestAccess } from "../../../../components/RequestAccess/requestAccess";
+import { ConsentCodesCell } from "../../../../components/Index/components/ConsentCodesCell/consentCodesCell";
 import { MDX_COMPONENTS } from "../../../../components/MarkdownRenderer/constants";
-import { Tabs } from "../../../../components/Detail/components/Tabs/tabs";
+import { RequestAccess } from "../../../../components/RequestAccess/requestAccess";
+import { getPlatformUrl } from "../../../../utils/platformUrls";
+import { buildStudyIdentityChips } from "./studyIdentity/utils";
 
 /**
  * Build props for Publications component from the given NCPI study.
@@ -26,7 +39,7 @@ import { Tabs } from "../../../../components/Detail/components/Tabs/tabs";
  */
 export const buildPublications = (
   ncpiCatalogStudy: NCPICatalogStudy,
-): React.ComponentProps<typeof C.Publications> => {
+): React.ComponentProps<typeof Publications> => {
   return {
     publications: ncpiCatalogStudy.publications ?? [],
   };
@@ -39,7 +52,7 @@ export const buildPublications = (
  */
 export const buildVariables = (
   ncpiCatalogStudy: NCPICatalogStudy,
-): React.ComponentProps<typeof C.Variables> => {
+): React.ComponentProps<typeof Variables> => {
   return {
     studyAccession: ncpiCatalogStudy.studyAccession,
     variableSummary: ncpiCatalogStudy.variableSummary ?? null,
@@ -53,7 +66,7 @@ export const buildVariables = (
  */
 export const buildConsentCodes = (
   ncpiCatalogEntry: NCPICatalogEntity,
-): React.ComponentProps<typeof C.ConsentCodesCell> => {
+): React.ComponentProps<typeof ConsentCodesCell> => {
   return {
     consentCode: ncpiCatalogEntry.consentCode,
     consentLongName: ncpiCatalogEntry.consentLongName,
@@ -68,7 +81,7 @@ export const buildConsentCodes = (
  */
 export const buildDataTypes = (
   ncpiCatalogEntry: NCPICatalogEntity,
-): React.ComponentProps<typeof C.NTagCell> => {
+): React.ComponentProps<typeof NTagCell> => {
   return {
     label: getPluralizedMetadataLabel(METADATA_KEY.DATA_TYPE),
     values: ncpiCatalogEntry.dataType,
@@ -82,7 +95,7 @@ export const buildDataTypes = (
  */
 export const buildDbGapId = (
   ncpiCatalogStudy: NCPICatalogStudy,
-): React.ComponentProps<typeof C.BasicCell> => {
+): React.ComponentProps<typeof BasicCell> => {
   return {
     value: ncpiCatalogStudy.dbGapId,
   };
@@ -95,7 +108,7 @@ export const buildDbGapId = (
  */
 export const buildDbGapIds = (
   ncpiCatalogPlatform: NCPICatalogPlatform,
-): React.ComponentProps<typeof C.NTagCell> => {
+): React.ComponentProps<typeof NTagCell> => {
   return {
     label: getPluralizedMetadataLabel(METADATA_KEY.DBGAP_ID),
     values: ncpiCatalogPlatform.dbGapId,
@@ -109,7 +122,7 @@ export const buildDbGapIds = (
  */
 export const buildFocus = (
   ncpiCatalogStudy: NCPICatalogStudy,
-): React.ComponentProps<typeof C.BasicCell> => {
+): React.ComponentProps<typeof BasicCell> => {
   return {
     value: ncpiCatalogStudy.focus,
   };
@@ -122,7 +135,7 @@ export const buildFocus = (
  */
 export const buildFocusDiseases = (
   ncpiCatalogPlatform: NCPICatalogPlatform,
-): React.ComponentProps<typeof C.NTagCell> => {
+): React.ComponentProps<typeof NTagCell> => {
   return {
     label: getPluralizedMetadataLabel(METADATA_KEY.FOCUS_DISEASE),
     values: ncpiCatalogPlatform.focus,
@@ -136,7 +149,7 @@ export const buildFocusDiseases = (
  */
 export const buildParticipantCount = (
   ncpiCatalogEntry: NCPICatalogEntity,
-): React.ComponentProps<typeof C.BasicCell> => {
+): React.ComponentProps<typeof BasicCell> => {
   return {
     value: ncpiCatalogEntry.participantCount,
   };
@@ -149,7 +162,7 @@ export const buildParticipantCount = (
  */
 export const buildPlatform = (
   ncpiCatalogPlatform: NCPICatalogPlatform,
-): React.ComponentProps<typeof C.BasicCell> => {
+): React.ComponentProps<typeof BasicCell> => {
   return {
     value: ncpiCatalogPlatform.platform,
   };
@@ -162,7 +175,7 @@ export const buildPlatform = (
  */
 export const buildPlatforms = (
   ncpiCatalogStudy: NCPICatalogStudy,
-): React.ComponentProps<typeof C.NTagCell> => {
+): React.ComponentProps<typeof NTagCell> => {
   return {
     label: getPluralizedMetadataLabel(METADATA_KEY.PLATFORM),
     values: ncpiCatalogStudy.platform,
@@ -174,7 +187,7 @@ export const buildPlatforms = (
  * @returns model to be used as props for the Links component.
  */
 export const buildStudyApplyingForAccess = (): React.ComponentProps<
-  typeof C.Links
+  typeof Links
 > => {
   return {
     links: [
@@ -199,7 +212,7 @@ export const buildStudyApplyingForAccess = (): React.ComponentProps<
  */
 export const buildStudyDescription = (
   ncpiCatalogStudy: NCPICatalogStudy,
-): React.ComponentProps<typeof C.MarkdownRenderer> => {
+): React.ComponentProps<typeof MarkdownRenderer> => {
   return {
     components: MDX_COMPONENTS,
     value: ncpiCatalogStudy.studyDescription || "None",
@@ -213,7 +226,7 @@ export const buildStudyDescription = (
  */
 export const buildStudyDesigns = (
   ncpiCatalogEntity: NCPICatalogEntity,
-): React.ComponentProps<typeof C.NTagCell> => {
+): React.ComponentProps<typeof NTagCell> => {
   return {
     label: getPluralizedMetadataLabel(METADATA_KEY.STUDY_DESIGN),
     values: ncpiCatalogEntity.studyDesign,
@@ -227,16 +240,16 @@ export const buildStudyDesigns = (
  */
 export const buildStudyDetails = (
   ncpiCatalogStudy: NCPICatalogStudy,
-): React.ComponentProps<typeof C.KeyValuePairs> => {
+): React.ComponentProps<typeof KeyValuePairs> => {
   const { dbGapId, platform, studyAccession } = ncpiCatalogStudy;
   const keyValuePairs = new Map<Key, Value>();
   keyValuePairs.set("Platforms", stringifyValues(platform));
   keyValuePairs.set("View in dbGaP", getStudyDbGapIdKeyValue(studyAccession));
   keyValuePairs.set("APIs", getStudyAPIKeyValue(dbGapId));
   return {
-    KeyElType: C.KeyElType,
-    KeyValuesElType: (props) => C.Stack({ gap: 4, ...props }),
-    ValueElType: C.ValueElType,
+    KeyElType: KeyElType,
+    KeyValuesElType: KeyValues,
+    ValueElType: ValueElType,
     keyValuePairs,
   };
 };
@@ -250,7 +263,7 @@ export const buildStudyDetails = (
 export const buildStudyHero = (
   ncpiCatalogStudy: NCPICatalogStudy,
   viewContext: ViewContext<NCPICatalogStudy>,
-): React.ComponentProps<typeof C.BackPageHero> => {
+): React.ComponentProps<typeof BackPageHero> => {
   const { title } = ncpiCatalogStudy;
   return {
     actions: RequestAccess({ ncpiCatalogStudy }),
@@ -268,7 +281,7 @@ export const buildStudyHero = (
  */
 export const buildStudyIdentity = (
   ncpiCatalogStudy: NCPICatalogStudy,
-): React.ComponentProps<typeof C.IdentityCell> => {
+): React.ComponentProps<typeof IdentityCell> => {
   const {
     consentCode,
     consentLongName,
@@ -310,7 +323,7 @@ export const buildStudySummary = (
   const keyValuePairs = new Map<Key, Value>();
   keyValuePairs.set(
     "Consent Codes",
-    C.ConsentCodeList({ consentCode, consentLongName }),
+    ConsentCodeList({ consentCode, consentLongName }),
   );
   keyValuePairs.set("Focus / Diseases", focus);
   keyValuePairs.set("Study Design", stringifyValues(studyDesign));
@@ -329,7 +342,7 @@ export const buildStudySummary = (
  */
 export const buildToStudies = (
   ncpiCatalogPlatform: NCPICatalogPlatform,
-): React.ComponentProps<typeof C.Link> => {
+): React.ComponentProps<typeof Link> => {
   const { platform, title } = ncpiCatalogPlatform;
   const queryParams = new URLSearchParams();
   queryParams.set("filter", JSON.stringify([
@@ -351,8 +364,8 @@ export const buildToStudies = (
  */
 export const buildPlatformLinks = (
   ncpiCatalogStudy: NCPICatalogStudy,
-): React.ComponentProps<typeof C.Links> => {
-  const links: React.ComponentProps<typeof C.Links>["links"] = [];
+): React.ComponentProps<typeof Links> => {
+  const links: React.ComponentProps<typeof Links>["links"] = [];
   for (const platform of ncpiCatalogStudy.platform) {
     const link = getPlatformLink(ncpiCatalogStudy, platform);
     if (link) {
@@ -390,17 +403,17 @@ function getCatalogBreadcrumbs(
  * @returns the KeyValuePair value for study APIs as a ReactElement.
  */
 function getStudyAPIKeyValue(dbGapId: string): ReactElement {
-  return C.Stack({
-    children: C.Links({
-      links: [
+  return (
+    <Links
+      links={[
         {
           label: "dbGaP FHIR",
           target: ANCHOR_TARGET.BLANK,
           url: `https://dbgap-api.ncbi.nlm.nih.gov/fhir/x1/ResearchStudy?_id=${dbGapId}&_format=json`,
         },
-      ],
-    }),
-  });
+      ]}
+    />
+  );
 }
 
 /**
@@ -409,7 +422,7 @@ function getStudyAPIKeyValue(dbGapId: string): ReactElement {
  * @returns the KeyValuePair value for study dbGap Id as a ReactElement.
  */
 function getStudyDbGapIdKeyValue(studyAccession: string): ReactElement {
-  return C.Link({
+  return Link({
     label: studyAccession,
     target: ANCHOR_TARGET.BLANK,
     url: `https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=${studyAccession}`,
@@ -425,7 +438,7 @@ function getStudyDbGapIdKeyValue(studyAccession: string): ReactElement {
 function getPlatformLink(
   ncpiCatalogStudy: NCPICatalogStudy,
   platform: PLATFORM,
-): React.ComponentProps<typeof C.Links>["links"][number] | null {
+): React.ComponentProps<typeof Links>["links"][number] | null {
   const url = getPlatformUrl(ncpiCatalogStudy, platform);
   if (!url) return null;
   const labels: Record<PLATFORM, string> = {

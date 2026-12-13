@@ -1,5 +1,3 @@
-import { track } from "@databiosphere/findable-ui/lib/common/analytics/analytics";
-import { EVENT_NAME } from "@databiosphere/findable-ui/lib/common/analytics/entities";
 import {
   BREAKPOINT_FN_NAME,
   useBreakpointHelper,
@@ -186,8 +184,6 @@ export function MultiTurnQueryProvider({
         return;
       }
       body.sessionId = sessionIdRef.current;
-
-      track(EVENT_NAME.CHAT_SUBMITTED);
 
       dispatch.onSetQuery(query);
       dispatch.onSetStatus(true);

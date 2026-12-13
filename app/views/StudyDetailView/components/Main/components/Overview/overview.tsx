@@ -19,7 +19,7 @@ import { Props } from "./types";
 export const Overview = ({ study, subpath }: Props): JSX.Element | null => {
   if (subpath !== STUDY_DETAIL_SUBPATH.OVERVIEW) return null;
   return (
-    <Stack gap={4} useFlexGap>
+    <Stack spacing={4} useFlexGap>
       <Description {...buildStudyDescription(study)} />
       <Access {...buildStudyApplyingForAccess()} />
     </Stack>

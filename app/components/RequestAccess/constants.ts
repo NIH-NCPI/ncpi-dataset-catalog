@@ -2,9 +2,9 @@ import { TYPOGRAPHY_PROPS } from "@databiosphere/findable-ui/lib/styles/common/m
 import { ListItemTextProps, MenuProps, SvgIconProps } from "@mui/material";
 
 export const LIST_ITEM_TEXT_PROPS: ListItemTextProps = {
-  primaryTypographyProps: { variant: TYPOGRAPHY_PROPS.VARIANT.BODY_500 },
-  secondaryTypographyProps: {
-    variant: TYPOGRAPHY_PROPS.VARIANT.BODY_SMALL_400_2_LINES,
+  slotProps: {
+    primary: { variant: TYPOGRAPHY_PROPS.VARIANT.BODY_500 },
+    secondary: { variant: TYPOGRAPHY_PROPS.VARIANT.BODY_SMALL_400_2_LINES },
   },
 };
 

@@ -1,7 +1,8 @@
 import { Title } from "@databiosphere/findable-ui/lib/components/common/Title/title";
 import { bpDownSm } from "@databiosphere/findable-ui/lib/styles/common/mixins/breakpoints";
+import { STACK_PROPS } from "@databiosphere/findable-ui/lib/styles/common/mui/stack";
 import styled from "@emotion/styled";
-import { Tabs } from "@mui/material";
+import { Stack, Tabs } from "@mui/material";
 import { RequestAccess } from "../../../../components/RequestAccess/requestAccess";
 
 export const StyledGrid = styled.div`
@@ -24,6 +25,10 @@ export const StyledRequestAccess = styled(RequestAccess)`
   ${bpDownSm} {
     justify-self: flex-start;
   }
+`;
+
+export const StyledStack = styled(Stack)`
+  align-items: ${STACK_PROPS.ALIGN_ITEMS.FLEX_START};
 `;
 
 export const StyledTitle = styled(Title)`

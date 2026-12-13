@@ -23,7 +23,7 @@ export const QueryResults = ({ message }: Props): JSX.Element => {
   const { table } = useTable(getOptions(message) as TableOptions<RowData>);
   const bpDownSm = useBreakpointHelper(BREAKPOINT_FN_NAME.DOWN, "sm");
   return (
-    <StyledStack gap={4} useFlexGap>
+    <StyledStack spacing={4} useFlexGap>
       <StyledHeader>
         <StyledTitle variant={TYPOGRAPHY_PROPS.VARIANT.HEADING_SMALL}>
           {message.response.totalStudies > 0 ? "Studies" : "Variables"}

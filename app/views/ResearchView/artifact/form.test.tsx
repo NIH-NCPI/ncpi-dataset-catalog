@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/explicit-function-return-type -- test helpers */
-import { QueryContext } from "@databiosphere/findable-ui/lib/views/ResearchView/state/query/context";
+import { useQuery } from "@databiosphere/findable-ui/lib/views/ResearchView/state/query/hooks/UseQuery/hook";
 import { act, renderHook } from "@testing-library/react";
 import { FormEvent, ReactNode, useContext } from "react";
 import { MultiTurnContext, MultiTurnQueryProvider } from "./form";
@@ -108,11 +108,11 @@ const stubRandomUUID = (): void => {
 };
 
 /**
- * Returns onSubmit from QueryContext as provided by MultiTurnQueryProvider.
+ * Returns onSubmit from useQuery, as forms get it, over MultiTurnQueryProvider.
  * @returns Hook result with onSubmit.
  */
 function renderOnSubmit() {
-  return renderHook(() => useContext(QueryContext), {
+  return renderHook(() => useQuery(), {
     wrapper: ({ children }: { children: ReactNode }) => (
       <MultiTurnQueryProvider>{children}</MultiTurnQueryProvider>
     ),
@@ -127,7 +127,7 @@ function renderBoth() {
   return renderHook(
     () => ({
       multiTurn: useContext(MultiTurnContext),
-      query: useContext(QueryContext),
+      query: useQuery(),
     }),
     {
       wrapper: ({ children }: { children: ReactNode }) => (

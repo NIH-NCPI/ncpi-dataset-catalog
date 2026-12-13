@@ -21,7 +21,7 @@ interface Props {
 export const NotFoundResults = ({ message }: Props): JSX.Element => {
   const { table } = useTable(getOptions(message) as TableOptions<RowData>);
   return (
-    <Stack gap={4} useFlexGap>
+    <Stack spacing={4} useFlexGap>
       <Filters message={message} table={table} />
       <Typography variant={TYPOGRAPHY_PROPS.VARIANT.BODY_400}>
         No results found.
