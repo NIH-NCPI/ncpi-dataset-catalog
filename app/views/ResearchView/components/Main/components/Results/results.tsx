@@ -25,6 +25,14 @@ export const Results = ({ state }: Pick<Props, "state">): JSX.Element => {
       return <Welcome message={view.message} />;
     case STATUS.COMPLETE:
       return <QueryResults message={view.message} />;
+    case STATUS.ERROR:
+      return (
+        <StyledRoundedPaper elevation={0}>
+          <Typography variant={TYPOGRAPHY_PROPS.VARIANT.BODY_400}>
+            The request failed: {view.message.error}
+          </Typography>
+        </StyledRoundedPaper>
+      );
     case STATUS.NOT_FOUND:
       if (view.message) {
         return <NotFoundResults message={view.message} />;

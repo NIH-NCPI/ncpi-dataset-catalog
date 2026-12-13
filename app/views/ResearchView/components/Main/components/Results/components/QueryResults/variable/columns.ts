@@ -20,14 +20,14 @@ const DB_GAP_URL: ColumnDef<Variable> = {
   cell: renderDbGapUrl,
   header: "dbGap",
   id: "dbGapUrl",
-  meta: { width: { max: "1fr", min: "140px" } },
+  meta: { header: "dbGap", width: { max: "1fr", min: "140px" } },
 };
 
 const DESCRIPTION: ColumnDef<Variable> = {
   accessorKey: "description",
   header: "Description",
   id: "description",
-  meta: { width: { max: "1fr", min: "220px" } },
+  meta: { header: "Description", width: { max: "1fr", min: "220px" } },
 };
 
 const STUDY_TITLE: ColumnDef<Variable> = {
@@ -35,7 +35,7 @@ const STUDY_TITLE: ColumnDef<Variable> = {
   cell: renderStudyTitle,
   header: "Study",
   id: "studyTitle",
-  meta: { width: { max: "1fr", min: "200px" } },
+  meta: { header: "Study", width: { max: "1fr", min: "200px" } },
 };
 
 const VARIABLE_ID = "variable";

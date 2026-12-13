@@ -29,13 +29,17 @@ import type { AppProps } from "next/app";
 import { JSX, useEffect } from "react";
 import TagManager from "react-gtm-module";
 import { Footer } from "../app/components/Layout/components/Footer/footer";
+import { LAYOUT_ID } from "../app/components/Layout/constants";
 import { getSearchApiUrl } from "../app/utils/searchApiUrl";
 import { MultiTurnQueryProvider } from "../app/views/ResearchView/artifact/form";
+import { PhoneTabProvider } from "../app/views/ResearchView/phone/provider";
+import { getPhoneTabKey } from "../app/views/ResearchView/phone/utils";
 import { BREAKPOINTS } from "../site-config/common/constants";
 
 const FEATURE_FLAGS = Object.values(FEATURES);
 
 export interface PageProps {
+  compactFooter?: boolean;
   entityListType?: string;
   homePage?: boolean;
   pageDescription?: string;
@@ -53,7 +57,7 @@ export type AppPropsWithComponent = AppProps & {
 setFeatureFlags(FEATURE_FLAGS);
 
 function MyApp(props: AppPropsWithComponent): JSX.Element {
-  const { Component, pageProps } = props;
+  const { Component, pageProps, router } = props;
   // Set up the site configuration, layout and theme.
   const appConfig = config();
 
@@ -62,6 +66,7 @@ function MyApp(props: AppPropsWithComponent): JSX.Element {
   const { floating, header } = layout || {};
   const theme = createAppTheme(themeOptions);
   const {
+    compactFooter = false,
     entityListType = "platforms",
     homePage,
     pageDescription,
@@ -94,7 +99,7 @@ function MyApp(props: AppPropsWithComponent): JSX.Element {
             <CssBaseline />
             <ServicesProvider>
               <SystemStatusProvider>
-                <AppLayout>
+                <AppLayout id={LAYOUT_ID}>
                   <ThemeProvider
                     theme={(theme: Theme): Theme =>
                       createTheme(
@@ -111,33 +116,42 @@ function MyApp(props: AppPropsWithComponent): JSX.Element {
                       <ExploreStateProvider entityListType={entityListType}>
                         <DataDictionaryStateProvider>
                           <FileManifestStateProvider>
-                            <Main>
-                              <ErrorBoundary
-                                fallbackRender={({
-                                  error,
-                                  reset,
-                                }: {
-                                  error: DataExplorerError;
-                                  reset: () => void;
-                                }): JSX.Element => (
-                                  <DXError
-                                    errorMessage={error.message}
-                                    requestUrlMessage={error.requestUrlMessage}
-                                    rootPath={redirectRootToPath}
-                                    onReset={reset}
-                                  />
-                                )}
-                              >
-                                <Component {...pageProps} />
-                                <Floating {...floating} />
-                              </ErrorBoundary>
-                            </Main>
+                            {/* Above Main, which differs between the Research page and a
+                                study page: the phone tab outlives a move between the Research
+                                pages, so going back from a study reopens the Results tab. */}
+                            <PhoneTabProvider
+                              key={getPhoneTabKey(router.pathname)}
+                            >
+                              <Main>
+                                <ErrorBoundary
+                                  fallbackRender={({
+                                    error,
+                                    reset,
+                                  }: {
+                                    error: DataExplorerError;
+                                    reset: () => void;
+                                  }): JSX.Element => (
+                                    <DXError
+                                      errorMessage={error.message}
+                                      requestUrlMessage={
+                                        error.requestUrlMessage
+                                      }
+                                      rootPath={redirectRootToPath}
+                                      onReset={reset}
+                                    />
+                                  )}
+                                >
+                                  <Component {...pageProps} />
+                                  <Floating {...floating} />
+                                </ErrorBoundary>
+                              </Main>
+                            </PhoneTabProvider>
                           </FileManifestStateProvider>
                         </DataDictionaryStateProvider>
                       </ExploreStateProvider>
                     </MultiTurnQueryProvider>
                   </ChatProvider>
-                  <Footer />
+                  <Footer compact={compactFooter} />
                 </AppLayout>
               </SystemStatusProvider>
             </ServicesProvider>

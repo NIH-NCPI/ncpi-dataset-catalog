@@ -1,5 +1,6 @@
 import {
   isAssistantMessage,
+  isErrorMessage,
   isInitialPromptMessage,
 } from "@databiosphere/findable-ui/lib/views/ResearchView/state/guards/guards";
 import {
@@ -24,6 +25,11 @@ export function getResultsView(state: ChatState): ResultsView {
 
   if (isInitialPromptMessage(message)) {
     return { message, status: STATUS.READY };
+  }
+
+  // A failed request shows as failed, not as an empty result.
+  if (isErrorMessage(message)) {
+    return { message, status: STATUS.ERROR };
   }
 
   if (isAssistantMessage(message)) {

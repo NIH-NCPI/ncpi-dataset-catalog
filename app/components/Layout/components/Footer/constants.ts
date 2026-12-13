@@ -33,3 +33,19 @@ export const POWERED_BY_CC_PROPS: LogoProps = {
   src: "/images/powered-by-clevercanary.webp",
   target: ANCHOR_TARGET.BLANK,
 };
+
+/**
+ * Class names for the parts the compact footer hides or shows below the sm breakpoint.
+ */
+export const COMPACT_CLASS_NAME = {
+  HIDE: "footer-compact-hide",
+  SHOW: "footer-compact-show",
+} as const;
+
+export const POWERED_BY_CC_LINK_PROPS: Omit<LinkProps, "label"> & {
+  label: string;
+} = {
+  label: "Powered by Clever Canary",
+  target: POWERED_BY_CC_PROPS.target,
+  url: POWERED_BY_CC_PROPS.link,
+};

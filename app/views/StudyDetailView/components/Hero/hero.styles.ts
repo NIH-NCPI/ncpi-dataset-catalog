@@ -1,4 +1,5 @@
 import { Title } from "@databiosphere/findable-ui/lib/components/common/Title/title";
+import { bpDownSm } from "@databiosphere/findable-ui/lib/styles/common/mixins/breakpoints";
 import { STACK_PROPS } from "@databiosphere/findable-ui/lib/styles/common/mui/stack";
 import styled from "@emotion/styled";
 import { Stack, Tabs } from "@mui/material";
@@ -10,11 +11,20 @@ export const StyledGrid = styled.div`
   gap: 64px;
   grid-column: 1 / -1;
   grid-template-columns: 1fr 1fr;
+
+  ${bpDownSm} {
+    gap: 16px;
+    grid-template-columns: minmax(0, 1fr);
+  }
 `;
 
 export const StyledRequestAccess = styled(RequestAccess)`
   align-self: flex-start;
   justify-self: flex-end;
+
+  ${bpDownSm} {
+    justify-self: flex-start;
+  }
 `;
 
 export const StyledStack = styled(Stack)`
