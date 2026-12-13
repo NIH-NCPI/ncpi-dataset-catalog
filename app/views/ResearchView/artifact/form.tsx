@@ -26,6 +26,13 @@ import { getSearchApiUrl } from "../../../utils/searchApiUrl";
 const REFINE_PLACEHOLDER = "Refine, e.g. “also where BMI was measured”";
 
 /**
+ * Error shown when the search request can't reach the server, in place of the
+ * browser's own wording, such as Safari's "Load failed".
+ */
+const UNREACHABLE_ERROR =
+  "Couldn't reach the search service. Check your connection and try again.";
+
+/**
  * Context for multi-turn filter removal.
  */
 interface MultiTurnContextValue {
@@ -83,6 +90,10 @@ async function postSearch(
       headers: { "Content-Type": "application/json" },
       method: "POST",
       signal: controller.signal,
+    }).catch((error: unknown) => {
+      // fetch rejects only when the request doesn't complete; an abort is handled below.
+      if (controller.signal.aborted) throw error;
+      throw new Error(UNREACHABLE_ERROR);
     });
 
     if (res.status === 429) {

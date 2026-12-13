@@ -300,6 +300,40 @@ describe("MultiTurnQueryProvider onSubmit", () => {
     expect(onSuccess).toHaveBeenCalledWith(message);
   });
 
+  it("shows a readable error when the request can't reach the server", async () => {
+    global.fetch = jest.fn().mockRejectedValue(new TypeError("Load failed"));
+    const { result } = renderOnSubmit();
+
+    await act(async () => {
+      await result.current.onSubmit(
+        mockFormEvent(),
+        { query: "diabetes studies" },
+        defaultOptions
+      );
+    });
+
+    expect(mockDispatch.onSetError).toHaveBeenCalledWith(
+      "Couldn't reach the search service. Check your connection and try again."
+    );
+  });
+
+  it("shows the status when the server responds with an error", async () => {
+    global.fetch = jest
+      .fn()
+      .mockResolvedValue({ ok: false, status: 500 } as Response);
+    const { result } = renderOnSubmit();
+
+    await act(async () => {
+      await result.current.onSubmit(
+        mockFormEvent(),
+        { query: "diabetes studies" },
+        defaultOptions
+      );
+    });
+
+    expect(mockDispatch.onSetError).toHaveBeenCalledWith("Search failed (500)");
+  });
+
   it("does not submit when loading", async () => {
     const { result } = renderOnSubmit();
 
