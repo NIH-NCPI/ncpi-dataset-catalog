@@ -3,7 +3,7 @@ import { ICON_BUTTON_PROPS } from "@databiosphere/findable-ui/lib/styles/common/
 import { STACK_PROPS } from "@databiosphere/findable-ui/lib/styles/common/mui/stack";
 import { SVG_ICON_PROPS } from "@databiosphere/findable-ui/lib/styles/common/mui/svgIcon";
 import { TYPOGRAPHY_PROPS } from "@databiosphere/findable-ui/lib/styles/common/mui/typography";
-import { IconButton, Stack, Tab } from "@mui/material";
+import { IconButton, Tab } from "@mui/material";
 import Link from "next/link";
 import Router from "next/router";
 import { Fragment, JSX } from "react";
@@ -12,6 +12,7 @@ import { STUDY_DETAIL_SUBPATH } from "../../constants";
 import {
   StyledGrid,
   StyledRequestAccess,
+  StyledStack,
   StyledTabs,
   StyledTitle,
 } from "./hero.styles";
@@ -37,10 +38,9 @@ export const Hero = ({
   return (
     <Fragment>
       <StyledGrid>
-        <Stack
-          alignItems={STACK_PROPS.ALIGN_ITEMS.FLEX_START}
+        <StyledStack
           direction={STACK_PROPS.DIRECTION.ROW}
-          gap={4}
+          spacing={4}
           useFlexGap
         >
           <IconButton
@@ -56,7 +56,7 @@ export const Hero = ({
           <StyledTitle variant={TYPOGRAPHY_PROPS.VARIANT.HEADING_SMALL}>
             {study.title}
           </StyledTitle>
-        </Stack>
+        </StyledStack>
         <StyledRequestAccess ncpiCatalogStudy={study} />
       </StyledGrid>
       <StyledTabs

@@ -24,7 +24,7 @@ export const Publications = ({
   publications,
 }: Props): JSX.Element => {
   return (
-    <StyledStack className={className} gap={4} useFlexGap>
+    <StyledStack className={className} spacing={4} useFlexGap>
       {publications.length > 0 ? (
         publications.map((publication, i) => (
           <Paper key={`${publication.doi}-${i}`} elevation={0}>

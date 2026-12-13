@@ -1,8 +1,8 @@
+import { BackPageHero } from "@databiosphere/findable-ui/lib/components/Layout/components/BackPage/components/BackPageHero/backPageHero";
 import {
   ComponentConfig,
   ExportConfig,
 } from "@databiosphere/findable-ui/lib/config/entities";
-import * as C from "app/components";
 
 export const exportConfig: ExportConfig = {
   exportMethods: [],
@@ -17,10 +17,10 @@ export const exportConfig: ExportConfig = {
   ],
   top: [
     {
-      component: C.BackPageHero,
+      component: BackPageHero,
       props: {
         title: "Choose Export Method",
       },
-    } as ComponentConfig<typeof C.BackPageHero>,
+    } as ComponentConfig<typeof BackPageHero>,
   ],
 };

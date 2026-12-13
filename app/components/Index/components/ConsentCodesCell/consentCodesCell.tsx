@@ -1,5 +1,6 @@
-import { ConsentTooltip, NTagCell } from "app/components";
+import { NTagCell } from "@databiosphere/findable-ui/lib/components/Table/components/TableCell/components/NTagCell/nTagCell";
 import { JSX } from "react";
+import { ConsentTooltip } from "../../../Detail/components/ConsentTooltip/consentTooltip";
 
 interface ConsentCodesCellProps {
   consentCode: string[];

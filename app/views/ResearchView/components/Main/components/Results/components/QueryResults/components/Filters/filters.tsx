@@ -2,10 +2,11 @@ import { CriterionChip } from "@databiosphere/findable-ui/lib/contracts/cc/Crite
 import { STACK_PROPS } from "@databiosphere/findable-ui/lib/styles/common/mui/stack";
 import { TYPOGRAPHY_PROPS } from "@databiosphere/findable-ui/lib/styles/common/mui/typography";
 import { useChatDispatch } from "@databiosphere/findable-ui/lib/views/ResearchView/state/hooks/UseChatDispatch/hook";
-import { Stack, Typography } from "@mui/material";
+import { Typography } from "@mui/material";
 import { RowData } from "@tanstack/react-table";
 import { Fragment, JSX } from "react";
 import { useMultiTurn } from "../../../../../../../../artifact/form";
+import { StyledStack } from "./filters.styles";
 import { Props } from "./types";
 import { getFilters } from "./utils";
 
@@ -52,13 +53,7 @@ export const Filters = <T extends RowData>({
   if (filters.length === 0) return null;
 
   return (
-    <Stack
-      alignItems={STACK_PROPS.ALIGN_ITEMS.CENTER}
-      direction={STACK_PROPS.DIRECTION.ROW}
-      flexWrap={STACK_PROPS.FLEX_WRAP.WRAP}
-      gap={2}
-      useFlexGap
-    >
+    <StyledStack direction={STACK_PROPS.DIRECTION.ROW} spacing={2} useFlexGap>
       <Typography variant={TYPOGRAPHY_PROPS.VARIANT.BODY_500}>
         Filters
       </Typography>
@@ -97,6 +92,6 @@ export const Filters = <T extends RowData>({
           );
         })
       )}
-    </Stack>
+    </StyledStack>
   );
 };
