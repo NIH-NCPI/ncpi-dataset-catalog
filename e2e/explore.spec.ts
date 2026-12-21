@@ -71,7 +71,12 @@ test("keeps each list's filter and sort across a switch", async ({ page }) => {
   await expectBdcFilterAndParticipantsSort(page);
 
   await switchTab(page, "Platforms", "/platforms");
-  await switchTab(page, "Studies", "/studies");
+  await getSortLabel(page, "Participants").click();
+  await expect(getSortLabel(page, "Participants")).toHaveClass(/Mui-active/);
 
+  await switchTab(page, "Studies", "/studies");
   await expectBdcFilterAndParticipantsSort(page);
+
+  await switchTab(page, "Platforms", "/platforms");
+  await expect(getSortLabel(page, "Participants")).toHaveClass(/Mui-active/);
 });
