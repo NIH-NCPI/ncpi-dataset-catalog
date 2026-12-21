@@ -20,13 +20,14 @@ import { createTheme, CssBaseline, Theme, ThemeProvider } from "@mui/material";
 import { AppCacheProvider } from "@mui/material-nextjs/v16-pagesRouter";
 import { createBreakpoints } from "@mui/system";
 import { deepmerge } from "@mui/utils";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { StyledHeader } from "app/components/Layout/components/Header/header.styles";
 import { OgMeta } from "app/components/OgMeta/ogMeta";
 import { config } from "app/config/config";
 import { FEATURES } from "app/shared/entities";
 import { NextPage } from "next";
 import type { AppProps } from "next/app";
-import { JSX, useEffect } from "react";
+import { JSX, useEffect, useState } from "react";
 import TagManager from "react-gtm-module";
 import { Footer } from "../app/components/Layout/components/Footer/footer";
 import { LAYOUT_ID } from "../app/components/Layout/constants";
@@ -74,6 +75,7 @@ function MyApp(props: AppPropsWithComponent): JSX.Element {
   } = pageProps as PageProps;
   const Main = Component.Main || DXMain;
   const aiUrl = getSearchApiUrl(ai?.url);
+  const [queryClient] = useState(() => new QueryClient());
 
   // Initialize Google Tag Manager.
   useEffect(() => {
@@ -85,80 +87,85 @@ function MyApp(props: AppPropsWithComponent): JSX.Element {
   if (!aiUrl) throw new Error("AI URL is not defined in the configuration.");
 
   return (
-    <AppCacheProvider {...props}>
-      <EmotionThemeProvider theme={theme}>
-        <ThemeProvider theme={theme}>
-          <DXConfigProvider config={appConfig} entityListType={entityListType}>
-            <Head pageTitle={pageTitle} />
-            <OgMeta
-              appTitle={appConfig.appTitle}
-              browserURL={appConfig.browserURL}
-              pageDescription={pageDescription}
-              pageTitle={pageTitle}
-            />
-            <CssBaseline />
-            <ServicesProvider>
-              <SystemStatusProvider>
-                <AppLayout id={LAYOUT_ID}>
-                  <ThemeProvider
-                    theme={(theme: Theme): Theme =>
-                      createTheme(
-                        deepmerge(theme, {
-                          breakpoints: createBreakpoints(BREAKPOINTS),
-                        })
-                      )
-                    }
-                  >
-                    <StyledHeader {...header} transparent={homePage} />
-                  </ThemeProvider>
-                  <ChatProvider initialArgs={ai?.prompt} url={aiUrl}>
-                    <MultiTurnQueryProvider>
-                      <ExploreStateProvider entityListType={entityListType}>
-                        <DataDictionaryStateProvider>
-                          <FileManifestStateProvider>
-                            {/* Above Main, which differs between the Research page and a
+    <QueryClientProvider client={queryClient}>
+      <AppCacheProvider {...props}>
+        <EmotionThemeProvider theme={theme}>
+          <ThemeProvider theme={theme}>
+            <DXConfigProvider
+              config={appConfig}
+              entityListType={entityListType}
+            >
+              <Head pageTitle={pageTitle} />
+              <OgMeta
+                appTitle={appConfig.appTitle}
+                browserURL={appConfig.browserURL}
+                pageDescription={pageDescription}
+                pageTitle={pageTitle}
+              />
+              <CssBaseline />
+              <ServicesProvider>
+                <SystemStatusProvider>
+                  <AppLayout id={LAYOUT_ID}>
+                    <ThemeProvider
+                      theme={(theme: Theme): Theme =>
+                        createTheme(
+                          deepmerge(theme, {
+                            breakpoints: createBreakpoints(BREAKPOINTS),
+                          })
+                        )
+                      }
+                    >
+                      <StyledHeader {...header} transparent={homePage} />
+                    </ThemeProvider>
+                    <ChatProvider initialArgs={ai?.prompt} url={aiUrl}>
+                      <MultiTurnQueryProvider>
+                        <ExploreStateProvider entityListType={entityListType}>
+                          <DataDictionaryStateProvider>
+                            <FileManifestStateProvider>
+                              {/* Above Main, which differs between the Research page and a
                                 study page: the phone tab outlives a move between the Research
                                 pages, so going back from a study reopens the Results tab. */}
-                            <PhoneTabProvider
-                              key={getPhoneTabKey(router.pathname)}
-                            >
-                              <Main>
-                                <ErrorBoundary
-                                  fallbackRender={({
-                                    error,
-                                    reset,
-                                  }: {
-                                    error: DataExplorerError;
-                                    reset: () => void;
-                                  }): JSX.Element => (
-                                    <DXError
-                                      errorMessage={error.message}
-                                      requestUrlMessage={
-                                        error.requestUrlMessage
-                                      }
-                                      rootPath={redirectRootToPath}
-                                      onReset={reset}
-                                    />
-                                  )}
-                                >
-                                  <Component {...pageProps} />
-                                  <Floating {...floating} />
-                                </ErrorBoundary>
-                              </Main>
-                            </PhoneTabProvider>
-                          </FileManifestStateProvider>
-                        </DataDictionaryStateProvider>
-                      </ExploreStateProvider>
-                    </MultiTurnQueryProvider>
-                  </ChatProvider>
-                  <Footer compact={compactFooter} />
-                </AppLayout>
-              </SystemStatusProvider>
-            </ServicesProvider>
-          </DXConfigProvider>
-        </ThemeProvider>
-      </EmotionThemeProvider>
-    </AppCacheProvider>
+                              <PhoneTabProvider
+                                key={getPhoneTabKey(router.pathname)}
+                              >
+                                <Main>
+                                  <ErrorBoundary
+                                    fallbackRender={({
+                                      error,
+                                      reset,
+                                    }: {
+                                      error: DataExplorerError;
+                                      reset: () => void;
+                                    }): JSX.Element => (
+                                      <DXError
+                                        errorMessage={error.message}
+                                        requestUrlMessage={
+                                          error.requestUrlMessage
+                                        }
+                                        rootPath={redirectRootToPath}
+                                        onReset={reset}
+                                      />
+                                    )}
+                                  >
+                                    <Component {...pageProps} />
+                                    <Floating {...floating} />
+                                  </ErrorBoundary>
+                                </Main>
+                              </PhoneTabProvider>
+                            </FileManifestStateProvider>
+                          </DataDictionaryStateProvider>
+                        </ExploreStateProvider>
+                      </MultiTurnQueryProvider>
+                    </ChatProvider>
+                    <Footer compact={compactFooter} />
+                  </AppLayout>
+                </SystemStatusProvider>
+              </ServicesProvider>
+            </DXConfigProvider>
+          </ThemeProvider>
+        </EmotionThemeProvider>
+      </AppCacheProvider>
+    </QueryClientProvider>
   );
 }
 

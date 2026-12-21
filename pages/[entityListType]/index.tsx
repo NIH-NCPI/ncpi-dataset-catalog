@@ -32,23 +32,7 @@ const IndexPage = ({
   ...props
 }: ListPageProps): JSX.Element => {
   if (!entityListType) return <></>;
-  // Key by entity type so switching list tabs remounts ExploreView. Both list
-  // routes render this same page component, so without the key React reuses
-  // the component instance across the switch. On findable-ui v58 and earlier,
-  // the explore state's tabValue lagged the page config during the switch and
-  // a stale response was mapped with the other entity's mapper, crashing the
-  // list (e.g. studies ⇄ platforms). From v61 each explore mode loads its
-  // entity list through its own strategy, and from v63 ExploreView takes the
-  // entity array directly. The key stays as a precaution until findable-ui
-  // drives explore state from the page's entityListType across tab changes;
-  // remove it then.
-  return (
-    <ExploreView
-      key={entityListType}
-      entityListType={entityListType}
-      {...props}
-    />
-  );
+  return <ExploreView entityListType={entityListType} {...props} />;
 };
 
 /**
