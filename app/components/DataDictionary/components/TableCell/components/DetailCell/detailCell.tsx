@@ -19,11 +19,10 @@ export const DetailCell = ({
   row,
   table,
 }: CellContext<Attribute, unknown>): JSX.Element => {
-  const { getIsExpanded } = row;
-  const isExpanded = getIsExpanded();
+  const isOpen = row.getIsExpanded() || row.getIsDisclosed();
   return (
     <StyledCell>
-      <Collapse in={isExpanded}>
+      <Collapse in={isOpen}>
         <Typography {...TYPOGRAPHY_PROPS}>Description</Typography>
       </Collapse>
       <StyledMarkdownCell
@@ -34,7 +33,7 @@ export const DetailCell = ({
         row={row}
         table={table}
       />
-      <StyledCollapse in={isExpanded}>
+      <StyledCollapse in={isOpen}>
         {row.original.values && (
           <div>
             <Typography {...TYPOGRAPHY_PROPS}>Allowed Values</Typography>
