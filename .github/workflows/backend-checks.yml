@@ -49,7 +49,7 @@ jobs:
       - run: uv sync --frozen # fail if uv.lock is out of date (matches Dockerfile)
       - run: uv run ruff check concept_search/ tests/
       - run: uv run ruff format --check concept_search/ tests/
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v6
         id: model-cache
         with:
           path: ${{ env.MODEL_CACHE_PATH }}
@@ -57,7 +57,7 @@ jobs:
       - run: uv run python -m pytest tests/ -q -m "not evals"
       # Save only on main: pull requests can restore main's cache, and a copy
       # saved by a pull request could not be restored by any other.
-      - uses: actions/cache/save@v4
+      - uses: actions/cache/save@v6
         if: github.ref == 'refs/heads/main' && steps.model-cache.outputs.cache-hit != 'true'
         with:
           path: ${{ env.MODEL_CACHE_PATH }}
