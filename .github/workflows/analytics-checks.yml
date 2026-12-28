@@ -1,0 +1,36 @@
+name: Analytics checks
+
+# Unit tests for the analytics site generator's dependencies (certifi, oauthlib,
+# urllib3). The tests contact nothing outside the runner and need no GA4
+# credentials. data-browser's `analytics` package needs a source build, so it is
+# not installed; the tests import its dependencies directly.
+on:
+  pull_request:
+    paths:
+      - "analytics/**"
+      - ".github/workflows/analytics-checks.yml"
+  push:
+    branches: [main]
+    paths:
+      - "analytics/**"
+      - ".github/workflows/analytics-checks.yml"
+
+concurrency:
+  group: analytics-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  analytics:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: analytics
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --locked --no-build --no-install-package analytics
+      # --no-sync: a plain `uv run` would sync again and build `analytics`.
+      - run: uv run --no-sync python -m unittest test_ca_bundle test_oauth_local_server_flow test_oauth_token_exchange

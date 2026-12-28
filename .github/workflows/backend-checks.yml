@@ -64,5 +64,5 @@ jobs:
           key: ${{ steps.model-cache.outputs.cache-primary-key }}
       - run: uv sync --frozen
         working-directory: backend/generate_embeddings
-      - run: uv run python -m unittest test_generate_embeddings
+      - run: uv run python -m unittest test_generate_embeddings test_certifi_trust
         working-directory: backend/generate_embeddings
